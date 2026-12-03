@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pre-market bias board</title>
+<style>
+:root{--bg:#f1f4f3;--sf:#fff;--ink:#17211f;--mute:#5a6864;--line:#d3dbd8;--bull:#0f7a5a;--bear:#b8412e;--acc:#2b4c7e;--soft:#e8eeec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1619;--sf:#162024;--ink:#e6edeb;--mute:#93a39e;--line:#2a3a3f;--bull:#3fc79b;--bear:#ef7b63;--acc:#8fb0e6;--soft:#1d2b30;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1619;--sf:#162024;--ink:#e6edeb;--mute:#93a39e;--line:#2a3a3f;--bull:#3fc79b;--bear:#ef7b63;--acc:#8fb0e6;--soft:#1d2b30;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,.big{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+h1{font-size:26px}h2{font-size:18px;margin-bottom:8px}
+.sub{color:var(--mute);margin:4px 0 18px;max-width:62ch}
+.grid{display:grid;gap:16px;grid-template-areas:"v" "i" "t";grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"i v" "i t";align-items:start}}
+#v{grid-area:v}#i{grid-area:i}#t{grid-area:t}
+@media(min-width:880px){#v{position:sticky;top:12px}}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card+.card{margin-top:16px}
+.big{font-size:56px;line-height:1}
+.verdict{font-size:20px;font-family:Georgia,serif;margin:6px 0 2px}
+.tag{color:var(--mute);font-size:13px}
+.meter{position:relative;height:12px;background:var(--soft);border-radius:6px;margin:14px 0 4px;overflow:hidden}
+.meter i{position:absolute;top:0;bottom:0;background:var(--bull)}
+.meter::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.drivers{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
+.drivers li{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid var(--line)}
+.up{color:var(--bull)}.dn{color:var(--bear)}
+.grp{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--acc)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 108px 74px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+.inp{display:flex;align-items:center;gap:4px}
+input[type=number]{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.u{color:var(--mute);font-size:12px;min-width:22px}
+.mb{position:relative;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+.mb i{position:absolute;top:0;bottom:0}
+.mb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mute)}
+.sec{margin-bottom:18px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-bottom:10px}
+.f label{font-size:13px;color:var(--mute)}
+.f input{margin-top:2px}
+.out{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.out div{display:flex;justify-content:space-between;padding:2px 0}
+button{font:inherit;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--sf)}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:14px}
+.chk input{margin-top:4px}
+.note{font-size:12.5px;color:var(--mute);margin-top:8px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 96px}.row .mb{grid-column:1/-1}.big{font-size:46px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><div><h1>Pre-market bias board</h1>
+<p class="sub">Type in this morning’s moves. The board weighs them into one bias score, then helps with the gap, levels and position size.</p><p class="note" id="fr">Loading latest data…</p></div>
+<button id="rs" type="button">Clear all</button></div>
+
+<div class="grid">
+<section class="card" id="v" aria-live="polite">
+<div class="tag">Bias score</div>
+<div class="big" id="sc">–</div>
+<div class="verdict" id="vd">Enter a few values</div>
+<div class="tag" id="cv"></div>
+<div class="meter"><i id="mf"></i></div>
+<div class="scale"><span>Bearish −100</span><span>0</span><span>+100 Bullish</span></div>
+<ul class="drivers" id="dr"></ul>
+<p class="note" id="gd"></p>
+</section>
+
+<section class="card" id="i">
+<h2>Morning inputs</h2>
+<p class="note" style="margin-top:0">Use the % change for each (leave blank if you don’t have it). Red means the move is bad for Nifty, green means good, with direction already built in.</p>
+<div id="rows"></div>
+</section>
+
+<div id="t">
+<section class="card">
+<h2>Opening gap</h2>
+<div class="f"><label>GIFT Nifty now<input type="number" step="any" inputmode="decimal" id="gp"></label>
+<label>Nifty previous close<input type="number" step="any" inputmode="decimal" id="pc"></label></div>
+<div class="out"><div><span>Gap (points)</span><b id="g1">–</b></div><div><span>Gap (%)</span><b id="g2">–</b></div></div>
+<p style="margin:10px 0 0"><button type="button" class="p" id="ug">Use in score</button></p>
+</section>
+
+<section class="card">
+<h2>Volatility check</h2>
+<div class="f"><label>India VIX level<input type="number" step="any" inputmode="decimal" id="vx"></label></div>
+<div class="out" id="vo">Enter VIX to see the regime.</div>
+</section>
+
+<section class="card">
+<h2>Pivot and CPR levels</h2>
+<div class="f"><label>Prev high<input type="number" step="any" inputmode="decimal" id="ph"></label>
+<label>Prev low<input type="number" step="any" inputmode="decimal" id="pl"></label>
+<label>Prev close<input type="number" step="any" inputmode="decimal" id="pcl"></label></div>
+<div class="out" id="lv">Enter yesterday’s high, low and close.</div>
+</section>
+
+<section class="card">
+<h2>Position size</h2>
+<div class="f"><label>Capital (₹)<input type="number" step="any" inputmode="decimal" id="cap"></label>
+<label>Risk per trade (%)<input type="number" step="any" inputmode="decimal" id="rk" value="1"></label>
+<label>Entry<input type="number" step="any" inputmode="decimal" id="en"></label>
+<label>Stop-loss<input type="number" step="any" inputmode="decimal" id="sl"></label>
+<label>Target<input type="number" step="any" inputmode="decimal" id="tg"></label></div>
+<div class="out" id="ps">Fill capital, entry and stop-loss.</div>
+</section>
+
+<section class="card">
+<h2>Before the first trade</h2>
+<div id="ck"></div>
+<p class="note">Ticks reset each day and stay on this device.</p>
+</section>
+</div>
+</div>
+<p class="note">A checklist aid built on rules of thumb, not a forecast. Weights are editable in the code and worth tuning against your own trade log.</p>
+</div>
+
+<script>
+const R=[
+["Opening cues","gift","GIFT Nifty vs Nifty close","%",20,1,0.8,"Use the gap calculator"],
+["Global markets","spx","S&P 500 (last close)","%",8,1,1],
+["Global markets","ndq","Nasdaq (last close)","%",8,1,1.5,"Matters most for IT stocks"],
+["Global markets","asia","Asian markets, average","%",8,1,1,"Nikkei, Hang Seng, KOSPI"],
+["Currency and rates","inr","USD/INR change","%",6,-1,0.4,"Rupee weakening is negative"],
+["Currency and rates","dxy","Dollar Index change","%",6,-1,0.5],
+["Currency and rates","y10","US 10-year yield change","bps",6,-1,8,"Rising yields pressure equities"],
+["Fear and flows","vix","India VIX change","%",10,-1,5,"Rising VIX means rising fear"],
+["Fear and flows","fii","FII net buy/sell, previous day","₹ cr",14,1,3000,"Negative if net selling"],
+["Fear and flows","dii","DII net buy/sell, previous day","₹ cr",4,1,3000],
+["Fear and flows","pcr","Nifty PCR (OI)","ratio",6,1,0.3,"Above 1 leans bullish, below leans bearish"],
+["Commodities","oil","Crude oil change","%",8,-1,2,"Higher crude hurts India"],
+["Commodities","gold","Gold change","%",2,-1,1.5,"Sharp rise can signal risk-off"]
+];
+const $=id=>document.getElementById(id), cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
+const fmt=(x,d=2)=>x.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
+const TW=R.reduce((a,r)=>a+r[4],0);
+let html="",last="";
+R.forEach(r=>{
+ if(r[0]!==last){html+=(last?"</div>":"")+'<div class="sec"><div class="grp">'+r[0]+"</div>";last=r[0]}
+ html+='<div class="row"><div>'+r[2]+(r[7]?"<small>"+r[7]+"</small>":"")+'</div><div class="inp"><input type="number" step="any" inputmode="decimal" id="in_'+r[1]+'" aria-label="'+r[2]+'"><span class="u">'+r[3]+'</span></div><div class="mb"><i id="b_'+r[1]+'"></i></div></div>';
+});
+$("rows").innerHTML=html+"</div>";
+
+function calc(){
+ let s=0,w=0,L=[];
+ R.forEach(r=>{
+  const v=parseFloat($("in_"+r[1]).value),b=$("b_"+r[1]);
+  if(isNaN(v)){b.style.width="0";return}
+  const c=cl(r[1]==="pcr"?(v-1)/r[6]:v/r[6]*r[5],-1,1);
+  s+=c*r[4];w+=r[4];L.push([r[2],c*r[4],c]);
+  b.style.background=c>=0?"var(--bull)":"var(--bear)";
+  b.style.left=c>=0?"50%":(50+c*50)+"%";b.style.width=Math.abs(c)*50+"%";
+ });
+ const sc=$("sc"),vd=$("vd"),mf=$("mf"),dr=$("dr"),gd=$("gd");
+ if(!w){sc.textContent="–";vd.textContent="Enter a few values";$("cv").textContent="";mf.style.width="0";dr.innerHTML="";gd.textContent="";return}
+ const x=s/w*100;
+ sc.textContent=(x>0?"+":"")+Math.round(x);
+ sc.className="big "+(x>=10?"up":x<=-10?"dn":"");
+ let t,g;
+ if(x>=60){t="Strong bullish";g="Favour long setups on dips. A big gap-up can fade, so avoid chasing the open."}
+ else if(x>=25){t="Bullish";g="Lean long. Wait for the first 15 minutes and buy pullbacks above key support."}
+ else if(x>=10){t="Mildly bullish";g="Small edge only. Keep size normal and respect your stops."}
+ else if(x>-10){t="No clear edge";g="Mixed signals. Trade the range, reduce size, or sit out the first 30 minutes."}
+ else if(x>-25){t="Mildly bearish";g="Small downside edge. Be selective with longs."}
+ else if(x>-60){t="Bearish";g="Lean short or stay light. Sell rallies into resistance."}
+ else{t="Strong bearish";g="Expect pressure. Avoid catching falling knives and keep stops tight."}
+ vd.textContent=t;gd.textContent=g;
+ const cov=Math.round(w/TW*100);
+ $("cv").textContent="Based on "+L.length+" of "+R.length+" inputs ("+cov+"% of weight)"+(cov<40?". Add more inputs for a reliable read.":"");
+ mf.style.background=x>=0?"var(--bull)":"var(--bear)";
+ mf.style.left=x>=0?"50%":(50+x/2)+"%";mf.style.width=Math.abs(x)/2+"%";
+ L.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
+ dr.innerHTML=L.slice(0,3).map(d=>'<li><span>'+d[0]+'</span><b class="'+(d[1]>=0?"up":"dn")+'">'+(d[1]>=0?"Supports bulls":"Supports bears")+'</b></li>').join("");
+}
+R.forEach(r=>$("in_"+r[1]).addEventListener("input",calc));
+
+function gap(){
+ const g=num("gp"),p=num("pc");
+ if(g===null||p===null||!p){$("g1").textContent=$("g2").textContent="–";return null}
+ const d=g-p,pc=d/p*100;
+ $("g1").textContent=(d>0?"+":"")+fmt(d);$("g2").textContent=(pc>0?"+":"")+fmt(pc);
+ return pc;
+}
+["gp","pc"].forEach(i=>$(i).addEventListener("input",gap));
+$("ug").onclick=()=>{const p=gap();if(p!==null){$("in_gift").value=p.toFixed(2);calc()}};
+
+function vix(){
+ const v=num("vx"),o=$("vo");
+ if(v===null){o.textContent="Enter VIX to see the regime.";return}
+ let m;
+ if(v<13)m="Low. Moves may be small and complacency is high. Watch for sudden spikes.";
+ else if(v<18)m="Normal. Regular size and stops are fine.";
+ else if(v<24)m="Elevated. Consider cutting size and giving stops more room.";
+ else m="High. Expect wide swings. Trade much smaller or stand aside.";
+ o.textContent="";const b=document.createElement("b");b.textContent=fmt(v)+": ";o.append(b,m);
+}
+$("vx").addEventListener("input",vix);
+
+function lv(){
+ const h=num("ph"),l=num("pl"),c=num("pcl"),o=$("lv");
+ if(h===null||l===null||c===null){o.textContent="Enter yesterday’s high, low and close.";return}
+ const p=(h+l+c)/3,bc=(h+l)/2,tc=2*p-bc,w=Math.abs(tc-bc)/p*100;
+ const rows=[["R2",p+(h-l)],["R1",2*p-l],["Pivot",p],["S1",2*p-h],["S2",p-(h-l)],["CPR top",Math.max(tc,bc)],["CPR bottom",Math.min(tc,bc)]];
+ o.innerHTML=rows.map(r=>"<div><span>"+r[0]+"</span><b>"+fmt(r[1])+"</b></div>").join("")+"<div><span>CPR width</span><b>"+fmt(w)+"%</b></div><div style='display:block;color:var(--mute);font-size:12.5px;padding-top:6px'>"+(w<0.25?"A narrow CPR often hints at a trending day.":"A wider CPR often means a range-bound day.")+"</div>";
+}
+["ph","pl","pcl"].forEach(i=>$(i).addEventListener("input",lv));
+
+function ps(){
+ const cap=num("cap"),rk=num("rk"),en=num("en"),sl=num("sl"),tg=num("tg"),o=$("ps");
+ if(cap===null||rk===null||en===null||sl===null||en===sl){o.textContent="Fill capital, entry and stop-loss.";return}
+ const risk=cap*rk/100,per=Math.abs(en-sl),q=Math.floor(risk/per);
+ let h="<div><span>Max loss allowed</span><b>₹"+fmt(risk,0)+"</b></div><div><span>Quantity</span><b>"+q+"</b></div><div><span>Position value</span><b>₹"+fmt(q*en,0)+"</b></div><div><span>Loss if stopped</span><b class='dn'>₹"+fmt(q*per,0)+"</b></div>";
+ if(tg!==null){const rw=Math.abs(tg-en),ok=(tg-en)*(en-sl)>0;
+  h+=ok?"<div><span>Reward if target hits</span><b class='up'>₹"+fmt(q*rw,0)+"</b></div><div><span>Reward to risk</span><b>"+fmt(rw/per)+" : 1</b></div>":"<div style='color:var(--bear)'>Target and stop-loss are on the same side of entry.</div>";}
+ o.innerHTML=h;
+}
+["cap","rk","en","sl","tg"].forEach(i=>$(i).addEventListener("input",ps));
+
+const C=["Checked GIFT Nifty and last US close","Checked Asian markets","Noted FII/DII flow and USD/INR","Noted India VIX and its regime","No major event clash (RBI, Fed, data, results)","Marked pivot, CPR and previous high/low","Fixed stop-loss and max loss for the day","Not trading just to recover a past loss"];
+const day=new Date().toDateString();let st={};
+try{const j=JSON.parse(localStorage.getItem("pm_ck")||"{}");if(j.d===day)st=j.s||{}}catch(e){}
+$("ck").innerHTML=C.map((t,i)=>'<label class="chk"><input type="checkbox" data-i="'+i+'"'+(st[i]?" checked":"")+"><span>"+t+"</span></label>").join("");
+$("ck").addEventListener("change",e=>{
+ st[e.target.dataset.i]=e.target.checked;
+ try{localStorage.setItem("pm_ck",JSON.stringify({d:day,s:st}))}catch(x){}
+});
+
+$("rs").onclick=()=>{
+ document.querySelectorAll("input[type=number]").forEach(i=>{i.value=i.id==="rk"?"1":""});
+ document.querySelectorAll("#ck input").forEach(i=>i.checked=false);st={};
+ try{localStorage.removeItem("pm_ck")}catch(e){}
+ calc();gap();vix();lv();ps();
+};
+calc();
+fetch("data.json?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+ Object.keys(d.values||{}).forEach(k=>{const el=$("in_"+k);if(el&&d.values[k]!==null&&el.value==="")el.value=d.values[k]});
+ if(d.nifty_close&&!$("pc").value)$("pc").value=d.nifty_close;
+ if(d.vix_level&&!$("vx").value)$("vx").value=d.vix_level;
+ let m="Auto-filled from data updated "+d.updated+". Still to enter by hand: GIFT Nifty, FII/DII and PCR.";
+ if(d.missing&&d.missing.length)m+=" Could not fetch: "+d.missing.join(", ")+".";
+ $("fr").textContent=m;calc();gap();vix();
+}).catch(()=>{$("fr").textContent="No auto data yet. Enter values by hand."});
+</script>
+</body>
+</html>
