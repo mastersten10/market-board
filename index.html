@@ -56,6 +56,13 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--sf)}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 @media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 96px}.row .mb{grid-column:1/-1}.big{font-size:46px}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#173631">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bias board">
 </head>
 <body>
 <div class="wrap">
@@ -78,7 +85,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--sf)}
 <section class="card" id="i">
 <h2>Morning inputs</h2>
 <p class="note" style="margin-top:0">Use the % change for each (leave blank if you don’t have it). Red means the move is bad for Nifty, green means good, with direction already built in.</p>
-<div id="rows"></div>
+<div id="rows"></div><p class="note" id="sv"></p>
 </section>
 
 <div id="t">
@@ -238,9 +245,15 @@ $("ck").addEventListener("change",e=>{
 $("rs").onclick=()=>{
  document.querySelectorAll("input[type=number]").forEach(i=>{i.value=i.id==="rk"?"1":""});
  document.querySelectorAll("#ck input").forEach(i=>i.checked=false);st={};
- try{localStorage.removeItem("pm_ck")}catch(e){}
+ try{localStorage.removeItem("pm_ck");localStorage.removeItem("pm_keep")}catch(e){}$("sv").textContent="";
  calc();gap();vix();lv();ps();
 };
+const KEEP=["fii","dii","pcr"];
+function saveKeep(id){try{const o=JSON.parse(localStorage.getItem("pm_keep")||"{}"),el=$("in_"+id);if(el.value==="")delete o[id];else o[id]={v:el.value,t:Date.now()};localStorage.setItem("pm_keep",JSON.stringify(o))}catch(e){}}
+KEEP.forEach(k=>$("in_"+k).addEventListener("input",()=>saveKeep(k)));
+try{const o=JSON.parse(localStorage.getItem("pm_keep")||"{}"),n=[];
+ KEEP.forEach(k=>{const x=o[k];if(x&&Date.now()-x.t<4*864e5){$("in_"+k).value=x.v;n.push(k.toUpperCase()+" (saved "+new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+")")}});
+ if(n.length)$("sv").textContent="Restored on this device: "+n.join(", ")+". Replace them if they are out of date."}catch(e){}
 calc();
 fetch("data.json?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
  Object.keys(d.values||{}).forEach(k=>{const el=$("in_"+k);if(el&&d.values[k]!==null&&el.value==="")el.value=d.values[k]});
@@ -250,6 +263,7 @@ fetch("data.json?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).the
  if(d.missing&&d.missing.length)m+=" Could not fetch: "+d.missing.join(", ")+".";
  $("fr").textContent=m;calc();gap();vix();
 }).catch(()=>{$("fr").textContent="No auto data yet. Enter values by hand."});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
 </html>
