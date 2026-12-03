@@ -255,7 +255,7 @@ try{const o=JSON.parse(localStorage.getItem("pm_keep")||"{}"),n=[];
  KEEP.forEach(k=>{const x=o[k];if(x&&Date.now()-x.t<4*864e5){$("in_"+k).value=x.v;n.push(k.toUpperCase()+" (saved "+new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+")")}});
  if(n.length)$("sv").textContent="Restored on this device: "+n.join(", ")+". Replace them if they are out of date."}catch(e){}
 calc();
-const LIVE_URL="";
+const LIVE_URL="https://market-data.mastermanoj10.workers.dev";
 function getData(){const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}),f=()=>j("data.json?t="+Date.now());return LIVE_URL?j(LIVE_URL).catch(f):f()}
 function loadData(){
  $("fr").textContent="Loading data…";
