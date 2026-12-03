@@ -68,7 +68,7 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--sf)}
 <div class="wrap">
 <div class="top"><div><h1>Pre-market bias board</h1>
 <p class="sub">Type in this morning’s moves. The board weighs them into one bias score, then helps with the gap, levels and position size.</p><p class="note" id="fr">Loading latest data…</p></div>
-<button id="rs" type="button">Clear all</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rf" type="button">Refresh data</button><button id="rs" type="button">Clear all</button></div></div>
 
 <div class="grid">
 <section class="card" id="v" aria-live="polite">
@@ -255,14 +255,21 @@ try{const o=JSON.parse(localStorage.getItem("pm_keep")||"{}"),n=[];
  KEEP.forEach(k=>{const x=o[k];if(x&&Date.now()-x.t<4*864e5){$("in_"+k).value=x.v;n.push(k.toUpperCase()+" (saved "+new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+")")}});
  if(n.length)$("sv").textContent="Restored on this device: "+n.join(", ")+". Replace them if they are out of date."}catch(e){}
 calc();
-fetch("data.json?t="+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
- Object.keys(d.values||{}).forEach(k=>{const el=$("in_"+k);if(el&&d.values[k]!==null&&el.value==="")el.value=d.values[k]});
- if(d.nifty_close&&!$("pc").value)$("pc").value=d.nifty_close;
- if(d.vix_level&&!$("vx").value)$("vx").value=d.vix_level;
- let m="Auto-filled from data updated "+d.updated+". Still to enter by hand: GIFT Nifty, FII/DII and PCR.";
- if(d.missing&&d.missing.length)m+=" Could not fetch: "+d.missing.join(", ")+".";
- $("fr").textContent=m;calc();gap();vix();
-}).catch(()=>{$("fr").textContent="No auto data yet. Enter values by hand."});
+const LIVE_URL="";
+function getData(){const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}),f=()=>j("data.json?t="+Date.now());return LIVE_URL?j(LIVE_URL).catch(f):f()}
+function loadData(){
+ $("fr").textContent="Loading data…";
+ getData().then(d=>{
+  Object.keys(d.values||{}).forEach(k=>{const el=$("in_"+k);if(el&&d.values[k]!==null)el.value=d.values[k]});
+  if(d.nifty_close)$("pc").value=d.nifty_close;
+  if(d.vix_level)$("vx").value=d.vix_level;
+  let m="Auto-filled ("+(d.live?"live fetch":"saved snapshot")+"), data time "+d.updated+". Still to enter by hand: GIFT Nifty, FII/DII and PCR.";
+  if(d.missing&&d.missing.length)m+=" Could not fetch: "+d.missing.join(", ")+".";
+  $("fr").textContent=m;calc();gap();vix();
+ }).catch(()=>{$("fr").textContent="No auto data yet. Enter values by hand."});
+}
+$("rf").addEventListener("click",loadData);
+loadData();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
