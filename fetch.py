@@ -2,6 +2,7 @@
 import json
 from datetime import datetime, timezone, timedelta
 import yfinance as yf
+import requests
 
 TICKERS = {
     "nifty": "^NSEI", "vixlvl": "^INDIAVIX",
@@ -40,6 +41,57 @@ for key, sym in TICKERS.items():
         missing.append(key)
         print("Failed:", key, sym, e)
 
+# ---------- Nifty option chain from NSE (nearest expiry) ----------
+NSE = "https://www.nseindia.com"
+HDRS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+    "Accept-Language": "en-US,en;q=0.9",
+    "Referer": NSE + "/option-chain",
+}
+
+def nse_chain():
+    s = requests.Session()
+    s.headers.update(HDRS)
+    s.get(NSE + "/option-chain", timeout=15)          # picks up the cookies NSE needs
+    try:                                               # current API (needs an expiry)
+        info = s.get(NSE + "/api/option-chain-contract-info?symbol=NIFTY", timeout=15).json()
+        expiry = info["expiryDates"][0]
+        j = s.get(NSE + "/api/option-chain-v3",
+                  params={"type": "Indices", "symbol": "NIFTY", "expiry": expiry}, timeout=15).json()
+    except Exception:                                  # older API, as a fallback
+        j = s.get(NSE + "/api/option-chain-indices?symbol=NIFTY", timeout=15).json()
+        expiry = j["records"]["expiryDates"][0]
+    rec = j["records"]
+    spot = float(rec.get("underlyingValue") or 0)
+    rows = []
+    for d in rec["data"]:
+        if d.get("expiryDate", d.get("expiryDates", expiry)) != expiry:
+            continue
+        ce, pe = d.get("CE") or {}, d.get("PE") or {}
+        rows.append({
+            "strike": d["strikePrice"],
+            "ceOI": ce.get("openInterest", 0), "ceChg": ce.get("changeinOpenInterest", 0),
+            "ceLTP": ce.get("lastPrice", 0), "ceIV": ce.get("impliedVolatility", 0),
+            "peOI": pe.get("openInterest", 0), "peChg": pe.get("changeinOpenInterest", 0),
+            "peLTP": pe.get("lastPrice", 0), "peIV": pe.get("impliedVolatility", 0),
+        })
+    if not rows:
+        raise ValueError("empty chain")
+    rows.sort(key=lambda r: r["strike"])
+    if spot:                                           # keep 30 strikes either side of spot
+        i = min(range(len(rows)), key=lambda k: abs(rows[k]["strike"] - spot))
+        rows = rows[max(0, i - 30): i + 31]
+    return {"expiry": expiry, "spot": spot, "rows": rows}
+
+oc = None
+try:
+    oc = nse_chain()
+except Exception as e:
+    missing.append("option chain")
+    print("Failed: option chain", e)
+
 asia = [raw[k] for k in ("nikkei", "hsi", "kospi") if k in raw]
 values = {k: raw[k] for k in ("spx", "ndq", "inr", "dxy", "y10", "vix", "oil", "gold") if k in raw}
 if asia:
@@ -52,6 +104,7 @@ out = {
     "vix_level": raw.get("vixlvl"),
     "values": values,
     "missing": missing,
+    "oc": oc,
 }
 with open("data.json", "w") as f:
     json.dump(out, f, indent=2)

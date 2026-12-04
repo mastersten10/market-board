@@ -112,6 +112,14 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--sf)}
 </section>
 
 <section class="card">
+<h2>Option chain</h2>
+<p class="note" style="margin-top:0" id="ocs">Loads automatically each morning. If it’s missing, download the Nifty CSV from NSE’s option chain page and choose it here.</p>
+<div class="f"><label>NSE option chain CSV<input type="file" accept=".csv" id="ocf"></label>
+<label>Spot<input type="number" step="any" inputmode="decimal" id="ocp"></label></div>
+<div class="out" id="oco">Waiting for option chain data.</div>
+</section>
+
+<section class="card">
 <h2>Position size</h2>
 <div class="f"><label>Capital (₹)<input type="number" step="any" inputmode="decimal" id="cap"></label>
 <label>Risk per trade (%)<input type="number" step="any" inputmode="decimal" id="rk" value="1"></label>
@@ -263,13 +271,58 @@ function loadData(){
   Object.keys(d.values||{}).forEach(k=>{const el=$("in_"+k);if(el&&d.values[k]!==null)el.value=d.values[k]});
   if(d.nifty_close)$("pc").value=d.nifty_close;
   if(d.vix_level)$("vx").value=d.vix_level;
-  let m="Auto-filled ("+(d.live?"live fetch":"saved snapshot")+"), data time "+d.updated+". Still to enter by hand: GIFT Nifty, FII/DII and PCR.";
+  let m="Auto-filled ("+(d.live?"live fetch":"saved snapshot")+"), data time "+d.updated+". Still to enter by hand: GIFT Nifty and FII/DII (PCR comes from the option chain card).";
   if(d.missing&&d.missing.length)m+=" Could not fetch: "+d.missing.join(", ")+".";
   $("fr").textContent=m;calc();gap();vix();
  }).catch(()=>{$("fr").textContent="No auto data yet. Enter values by hand."});
 }
 $("rf").addEventListener("click",loadData);
 loadData();
+// ---------- Option chain ----------
+let OC=null;
+const ocNum=v=>{v=String(v??"").replace(/[",\s]/g,"");return v===""||v==="-"?0:+v||0};
+function csvSplit(l){const o=[];let c="",q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===","&&!q){o.push(c);c=""}else c+=ch}o.push(c);return o}
+function parseOC(t){
+ const rows=t.trim().split(/\r?\n/).map(csvSplit);
+ const h=rows.findIndex(r=>r.some(c=>c.trim().toUpperCase()==="STRIKE"));
+ if(h<0)throw new Error("No STRIKE column found. Is this the NSE option chain CSV?");
+ const H=rows[h].map(c=>c.trim().toUpperCase()),s=H.indexOf("STRIKE"),ce=n=>H.indexOf(n),pe=n=>H.indexOf(n,s+1);
+ const out=rows.slice(h+1).filter(r=>ocNum(r[s])>0).map(r=>({strike:ocNum(r[s]),
+  ceOI:ocNum(r[ce("OI")]),ceChg:ocNum(r[ce("CHNG IN OI")]),ceLTP:ocNum(r[ce("LTP")]),ceIV:ocNum(r[ce("IV")]),
+  peOI:ocNum(r[pe("OI")]),peChg:ocNum(r[pe("CHNG IN OI")]),peLTP:ocNum(r[pe("LTP")]),peIV:ocNum(r[pe("IV")])}));
+ if(!out.length)throw new Error("No strikes found in that file.");
+ return out;
+}
+function analyseOC(ch,spot){
+ const sum=k=>ch.reduce((a,r)=>a+r[k],0),top=k=>ch.reduce((a,r)=>r[k]>a[k]?r:a);
+ let mp=null,least=Infinity;
+ ch.forEach(({strike:S})=>{const p=ch.reduce((a,r)=>a+r.ceOI*Math.max(0,S-r.strike)+r.peOI*Math.max(0,r.strike-S),0);if(p<least){least=p;mp=S}});
+ const atm=ch.reduce((a,r)=>Math.abs(r.strike-spot)<Math.abs(a.strike-spot)?r:a),st=atm.ceLTP+atm.peLTP;
+ const ceT=sum("ceOI");
+ return{pcr:ceT?sum("peOI")/ceT:null,res:top("ceOI").strike,sup:top("peOI").strike,cw:top("ceChg").strike,pw:top("peChg").strike,mp,atm:atm.strike,st,lo:spot-st,hi:spot+st};
+}
+function renderOC(){
+ const o=$("oco");if(!OC){o.textContent="Waiting for option chain data.";return}
+ const spot=num("ocp");if(spot===null){o.textContent="Enter spot to finish the analysis.";return}
+ const a=analyseOC(OC,spot),row=(k,v,c)=>"<div><span>"+k+"</span><b"+(c?" class='"+c+"'":"")+">"+v+"</b></div>";
+ o.innerHTML=(a.pcr!==null?row("PCR (OI)",fmt(a.pcr),a.pcr>=1.2?"up":a.pcr<=0.8?"dn":""):"")
+  +row("Support (max put OI)",a.sup,"up")+row("Resistance (max call OI)",a.res,"dn")
+  +row("Fresh put writing",a.pw)+row("Fresh call writing",a.cw)+row("Max pain",a.mp)
+  +row("ATM "+a.atm+" straddle",fmt(a.st))+row("Expected range",fmt(a.lo,0)+" – "+fmt(a.hi,0))
+  +"<div style='display:block;color:var(--mute);font-size:12.5px;padding-top:6px'>"+(spot<a.sup?"Spot is below the main put wall. Support may be giving way.":spot>a.res?"Spot is above the main call wall. Resistance may be giving way.":"Spot sits between support "+a.sup+" and resistance "+a.res+".")+"</div>";
+ if(a.pcr!==null){$("in_pcr").value=a.pcr.toFixed(2);saveKeep("pcr");calc()}
+}
+function setOC(rows,spot,label){OC=rows;if(spot)$("ocp").value=spot;else if($("ocp").value===""&&num("pc")!==null)$("ocp").value=num("pc");$("ocs").textContent=label;renderOC()}
+$("ocp").addEventListener("input",renderOC);
+$("ocf").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
+ try{setOC(parseOC(await f.text()),null,"From your file: "+f.name+". PCR is filled into the score.")}catch(x){$("oco").textContent=x.message}});
+function loadOC(){fetch("data.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
+ if(OC&&$("ocs").textContent.startsWith("From your file"))return;
+ if(d&&d.oc&&d.oc.rows&&d.oc.rows.length)setOC(d.oc.rows,d.oc.spot,"Auto-loaded: expiry "+d.oc.expiry+", data time "+d.updated+". PCR is filled into the score.");
+ else $("ocs").textContent="Auto data didn’t include the option chain today. Download the Nifty CSV from NSE’s option chain page and choose it here.";
+}).catch(()=>{})}
+$("rf").addEventListener("click",loadOC);
+loadOC();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 </body>
