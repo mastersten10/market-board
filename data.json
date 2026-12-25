@@ -1,17 +1,17 @@
 {
-  "updated": "25 Dec 2026, 08:45 AM IST",
+  "updated": "25 Dec 2026, 09:28 AM IST",
   "nifty_close": 25280.4,
   "vix_level": 12.66,
   "values": {
     "spx": 0.71,
     "ndq": 0.63,
-    "inr": -0.02,
+    "inr": 0.09,
     "dxy": -0.29,
     "y10": 0.0,
     "vix": -3.14,
     "oil": -2.68,
     "gold": 0.78,
-    "asia": 0.14
+    "asia": 0.08
   },
   "missing": [],
   "oc": {
