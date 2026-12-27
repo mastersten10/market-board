@@ -260,6 +260,7 @@ tbody tr:last-child td{border-bottom:none}
     <button class="tab" data-tab="ch" role="tab" aria-selected="false">Charts &amp; Tech</button>
     <button class="tab" data-tab="oc" role="tab" aria-selected="false">Option Chain &amp; Greeks</button>
     <button class="tab" data-tab="tl" role="tab" aria-selected="false">Risk &amp; Checklist</button>
+    <button class="tab" data-tab="jr" role="tab" aria-selected="false">My Trades</button>
   </nav>
 
   <!-- ==================== TAB 1: OVERVIEW ==================== -->
@@ -582,6 +583,39 @@ tbody tr:last-child td{border-bottom:none}
         <b>Options &amp; Greeks (30%)</b> scores OI PCR, Chg-in-OI PCR, Volume PCR, Spot vs Put/Call walls, Max Pain, IV Skew &amp; Net GEX.
         Always respect position limits, liquidity (bid/ask spread), and event risk (RBI/Fed/CPI/Expiry).
       </p>
+    </section>
+  </div>
+  <div class="pane" id="pane-jr">
+    <div class="alert" id="j-alert" style="display:none;margin:0 0 14px"></div>
+    <section class="card">
+      <h2>Trade Journal</h2>
+      <div class="f f-4">
+        <label>Date<input type="date" id="j-date"></label>
+        <label>Entry time<input type="text" id="j-time" placeholder="09:45"></label>
+        <label>Instrument<select id="j-type"><option>CE</option><option>PE</option><option>FUT</option></select></label>
+        <label>Strike / name<input type="text" id="j-sym" placeholder="NIFTY 25000"></label>
+        <label>Side<select id="j-side"><option value="long">Buy first</option><option value="short">Sell first</option></select></label>
+        <label>Quantity (not lots)<input type="number" id="j-qty"></label>
+        <label>Entry price<input type="number" step="any" id="j-en"></label>
+        <label>Exit price<input type="number" step="any" id="j-ex"></label>
+      </div>
+      <div class="f"><label style="grid-column:1/-1">Reason for trade<input type="text" id="j-why"></label></div>
+      <div class="btn-row"><button type="button" class="p sm" id="j-add">Add trade</button><label class="tag">Import tradebook CSV <input type="file" accept=".csv" id="j-csv"></label><button type="button" class="sm" id="j-exp">Download backup</button><label class="tag">Restore <input type="file" accept=".json" id="j-imp"></label></div>
+      <p class="note" id="j-msg"></p>
+      <div class="f f-3" style="margin-top:10px">
+        <label>Brokerage per order (₹)<input type="number" id="j-brk" value="20"></label>
+        <label>Daily loss limit (₹)<input type="number" id="j-maxl" placeholder="e.g. 2000"></label>
+        <label>Max trades per day<input type="number" id="j-maxn" placeholder="e.g. 3"></label>
+      </div>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>Performance Summary</h2>
+      <div class="kpi-grid" id="j-kpi"></div>
+      <div class="tbl-wrap"><table><thead><tr><th class="l">Group</th><th>Trades</th><th>Win %</th><th>Net ₹</th></tr></thead><tbody id="j-grp"></tbody></table></div>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>Trade List</h2>
+      <div class="tbl-wrap"><table><thead><tr><th class="l">Date</th><th class="l">Trade</th><th>Qty</th><th>Entry</th><th>Exit</th><th>Charges</th><th>Net ₹</th><th class="l">Reason</th><th></th></tr></thead><tbody id="j-body"></tbody></table></div>
     </section>
   </div>
 </div>
@@ -2025,6 +2059,9 @@ const HELP = [
   [/bollinger/i, "Price band around the 20-day average. Band edges show a stretched move."],
   [/swing range/i, "Highest and lowest price of the last 20 sessions."],
   [/banknifty/i, "Bank stocks carry heavy weight in Nifty; use it to confirm direction."],
+  [/trade journal/i, "Record every closed trade with its reason, or import your tradebook."],
+  [/performance summary/i, "Net of charges. Look for the day, hour or type where you lose most."],
+  [/trade list/i, "Your saved trades, newest first."],
   [/comparison/i, "Shows how positions moved from the first saved day to the last. Rising PCR means puts grew faster than calls."],
   [/history/i, "Your saved daily chains. Compare PCR and walls from day to day."],
 ];
@@ -2137,6 +2174,107 @@ const loadAuto = () => fetchWithTimeout("history.json?t=" + Date.now(), 7000).th
 $("rf").addEventListener("click", loadAuto);
 loadAuto();
 renderHist(); addHelp();
+
+/* ==================== TRADE JOURNAL ==================== */
+const JKEY = "fb_journal", SKEY = "fb_jset";
+const jRead = () => { try { return JSON.parse(localStorage.getItem(JKEY)) || []; } catch (e) { return []; } };
+const jWrite = l => { try { localStorage.setItem(JKEY, JSON.stringify(l)); return true; } catch (e) { toast("Could not save"); return false; } };
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+// NSE rates in force from 1 April 2026
+function charges(t) {
+  const buy = t.qty * (t.side === "long" ? t.en : t.ex), sell = t.qty * (t.side === "long" ? t.ex : t.en);
+  const fut = t.type === "FUT", brk = 2 * (num("j-brk") ?? 20);
+  const exch = (buy + sell) * (fut ? 0.000018299 : 0.000355299), sebi = (buy + sell) * 0.000001;
+  return brk + exch + sebi + 0.18 * (brk + exch + sebi) + sell * (fut ? 0.0005 : 0.0015) + buy * (fut ? 0.00002 : 0.00003);
+}
+const calc = t => { const ch = charges(t); return { ...t, ch, net: (t.side === "long" ? t.ex - t.en : t.en - t.ex) * t.qty - ch }; };
+function renderJ() {
+  const list = jRead().map(calc).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const sum = a => a.reduce((x, t) => x + t.net, 0), wins = list.filter(t => t.net > 0), loss = list.filter(t => t.net <= 0);
+  let eq = 0, peak = 0, dd = 0;
+  list.forEach(t => { eq += t.net; peak = Math.max(peak, eq); dd = Math.max(dd, peak - eq); });
+  const rs = x => (x < 0 ? "−₹" : "₹") + fmt(Math.abs(x), 0);
+  const k = (a, b) => '<div class="kpi"><span>' + a + "</span><strong>" + b + "</strong></div>";
+  $("j-kpi").innerHTML = k("Net P&L", rs(sum(list))) + k("Total charges", rs(list.reduce((a, t) => a + t.ch, 0))) + k("Trades", list.length) +
+    k("Win rate", list.length ? fmt(100 * wins.length / list.length, 1) + "%" : "–") + k("Average win", wins.length ? rs(sum(wins) / wins.length) : "–") +
+    k("Average loss", loss.length ? rs(sum(loss) / loss.length) : "–") + k("Biggest drawdown", rs(dd));
+  const groups = {};
+  list.forEach(t => {
+    const day = new Date(t.date + "T12:00:00").toLocaleDateString("en-IN", { weekday: "long" });
+    ["Type: " + t.type, "Day: " + day, t.time ? "Hour: " + t.time.padStart(5, "0").slice(0, 2) + ":00" : null].forEach(g => { if (g) (groups[g] = groups[g] || []).push(t); });
+  });
+  $("j-grp").innerHTML = Object.keys(groups).sort().map(g => { const a = groups[g]; return '<tr><td class="l">' + esc(g) + "</td><td>" + a.length + "</td><td>" + fmt(100 * a.filter(t => t.net > 0).length / a.length, 0) + "</td><td>" + rs(sum(a)) + "</td></tr>"; }).join("");
+  $("j-body").innerHTML = list.slice().reverse().map(t => '<tr><td class="l">' + esc(t.date + " " + t.time) + '</td><td class="l">' + esc(t.sym + " " + t.type + (t.side === "short" ? " (sold)" : "")) + "</td><td>" + t.qty + "</td><td>" + fmt(t.en) + "</td><td>" + fmt(t.ex) + "</td><td>" + fmt(t.ch) + '</td><td class="' + (t.net > 0 ? "up" : "dn") + '">' + rs(t.net) + '</td><td class="l">' + esc(t.why) + '</td><td><button class="sm" data-jdel="' + esc(t.id) + '">Delete</button></td></tr>').join("");
+  const td = list.filter(t => t.date === today()), maxl = num("j-maxl"), maxn = num("j-maxn"), warn = [];
+  if (maxl && sum(td) <= -maxl) warn.push("Daily loss limit reached.");
+  if (maxn && td.length >= maxn) warn.push("Maximum trades for today reached.");
+  $("j-alert").style.display = warn.length ? "block" : "none";
+  $("j-alert").textContent = warn.join(" ") + " Stop trading for today.";
+}
+function isoDate(v) {
+  let m = v.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[0];
+  m = v.match(/(\d{1,2})[-\/ ](\d{1,2}|[A-Za-z]{3})[-\/ ](\d{4})/);
+  if (!m) return null;
+  const mo = +m[2] || "janfebmaraprmayjunjulaugsepoctnovdec".indexOf(m[2].toLowerCase()) / 3 + 1;
+  return mo ? m[3] + "-" + String(mo).padStart(2, "0") + "-" + m[1].padStart(2, "0") : null;
+}
+function parseTrades(text) {
+  const rows = text.trim().split(/\r?\n/).map(csvSplit);
+  const find = (H, re) => H.findIndex(c => re.test(c.trim()));
+  const RE = { sym: /symbol|scrip|instrument name|contract/i, side: /trade.?type|buy.*sell|b\/s|side|trans.*type/i, qty: /qty|quantity/i, px: /price|rate/i, date: /date|time/i };
+  const h = rows.findIndex(r => Object.values(RE).every(re => find(r, re) >= 0));
+  if (h < 0) throw new Error("Columns not recognised. Needed: symbol, buy/sell, quantity, price, date.");
+  const col = Object.fromEntries(Object.entries(RE).map(([k, re]) => [k, find(rows[h], re)]));
+  const tcol = find(rows[h], /(exec|trade|order).*time/i);
+  const fills = rows.slice(h + 1).map(r => {
+    const get = i => (r[i] || "").trim(), when = get(col.date) + " " + (tcol >= 0 ? get(tcol) : "");
+    return { sym: get(col.sym).toUpperCase(), buy: /^b/i.test(get(col.side)), qty: Math.abs(ocNum(get(col.qty))), px: ocNum(get(col.px)), date: isoDate(when), time: (when.match(/\d{1,2}:\d{2}/) || [""])[0].padStart(5, "0") };
+  }).filter(f => f.date && f.qty && f.px && /(CE|PE|FUT)\b/.test(f.sym)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const open = {}, out = [], seen = {};
+  fills.forEach(f => {
+    const q = open[f.sym] = open[f.sym] || [];
+    let left = f.qty;
+    while (left && q.length && q[0].buy !== f.buy) {
+      const o = q[0], n = Math.min(left, o.qty);
+      const t = { date: o.date, time: o.time, type: f.sym.match(/(CE|PE|FUT)\b/)[1], sym: f.sym, side: o.buy ? "long" : "short", qty: n, en: o.px, ex: f.px, why: "" };
+      const key = [t.date, t.time, t.sym, n, t.en, t.ex].join("|");
+      t.id = key + "#" + (seen[key] = (seen[key] || 0) + 1);
+      out.push(t); o.qty -= n; left -= n;
+      if (!o.qty) q.shift();
+    }
+    if (left) q.push({ ...f, qty: left });
+  });
+  return { out, unmatched: Object.values(open).reduce((a, q) => a + q.length, 0) };
+}
+const jMerge = add => { const have = jRead(), ids = new Set(have.map(t => t.id)), fresh = add.filter(t => !ids.has(t.id)); if (jWrite(have.concat(fresh))) renderJ(); return fresh.length; };
+$("j-date").value = today();
+$("j-add").onclick = () => {
+  const t = { id: "m" + Date.now(), date: $("j-date").value, time: $("j-time").value.trim(), type: $("j-type").value, sym: $("j-sym").value.trim(), side: $("j-side").value, qty: num("j-qty"), en: num("j-en"), ex: num("j-ex"), why: $("j-why").value.trim() };
+  if (!t.date || !(t.qty > 0) || t.en === null || t.ex === null) { toast("Fill date, quantity, entry and exit"); return; }
+  jMerge([t]); ["j-qty", "j-en", "j-ex", "j-why"].forEach(i => $(i).value = ""); toast("Trade added");
+};
+$("j-csv").onchange = async e => {
+  try { const r = parseTrades(await e.target.files[0].text()); $("j-msg").textContent = "Added " + jMerge(r.out) + " trade(s). Unmatched open entries: " + r.unmatched + "."; }
+  catch (x) { $("j-msg").textContent = x.message; }
+  e.target.value = "";
+};
+$("j-body").onclick = e => {
+  const id = e.target.dataset.jdel; if (!id) return;
+  if (e.target.textContent !== "Sure?") { e.target.textContent = "Sure?"; return; }
+  jWrite(jRead().filter(t => t.id !== id)); renderJ();
+};
+$("j-exp").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(jRead())], { type: "application/json" })); a.download = "trade-journal-backup.json"; a.click(); };
+$("j-imp").onchange = async e => {
+  try { const l = JSON.parse(await e.target.files[0].text()); if (!l.every(t => t.id && t.date && t.qty)) throw 0; toast("Restored " + jMerge(l)); }
+  catch (x) { toast("Not a valid backup file"); }
+};
+try { const v = JSON.parse(localStorage.getItem(SKEY)) || {}; Object.entries(v).forEach(([i, x]) => $(i).value = x); } catch (e) {}
+["j-brk", "j-maxl", "j-maxn"].forEach(i => $(i).addEventListener("input", () => {
+  try { localStorage.setItem(SKEY, JSON.stringify(Object.fromEntries(["j-brk", "j-maxl", "j-maxn"].map(k => [k, $(k).value])))); } catch (e) {}
+  renderJ();
+}));
+renderJ();
 
 calcAll(); gap(); vix(); lv(); ps();
 loadData();
