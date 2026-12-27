@@ -229,6 +229,7 @@ tbody tr:last-child td{border-bottom:none}
 }
 .toast.show{opacity:1}
 .divider{height:1px;background:var(--line);margin:12px 0}
+.help{display:block;font:400 11.5px/1.35 system-ui,sans-serif;color:var(--mute);margin:2px 0 6px;white-space:normal}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#173631">
@@ -503,6 +504,19 @@ tbody tr:last-child td{border-bottom:none}
         </table>
       </div>
       <p class="note">* Indicates IV was 0/missing on NSE (typically deep ITM) and inferred from the paired option / ATM IV so Greeks remain valid. Buildup requires NSE LTP change (`ceChgLTP`/`peChgLTP`) + OI change (`ceChg`/`peChg`). Dealer GEX is a standard estimate assuming net short puts / long calls.</p>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>Option Chain History</h2>
+      <p class="note">Upload each day's CSV above. It saves automatically. Check the date and spot price, then press Save again if you change them.</p>
+      <div class="btn-row"><label class="tag">Data date <input type="date" id="h-date"></label><button type="button" class="p sm" id="h-save">Save this day</button><button type="button" class="sm" id="h-exp">Download backup</button><label class="tag">Restore backup <input type="file" accept=".json" id="h-imp"></label></div>
+      <div class="tbl-wrap"><table><thead><tr><th class="l">Date</th><th>Expiry</th><th>Spot</th><th>PCR</th><th>Support</th><th>Resistance</th><th>Max Pain</th><th></th></tr></thead><tbody id="h-body"></tbody></table></div>
+    </section>
+    <section class="card" style="margin-top:14px">
+      <h2>First vs Last Day Comparison</h2>
+      <div class="btn-row"><select id="c-mode" style="width:auto"><option value="exp">By expiry</option><option value="month">By month</option></select><select id="c-per" style="width:auto"></select><select id="c-met" style="width:auto"></select></div>
+      <div class="chart-wrap" id="c-chart"></div>
+      <div class="tbl-wrap"><table><thead id="c-head"></thead><tbody id="c-body"></tbody></table></div>
+      <p class="note" id="c-note"></p>
     </section>
   </div>
 
@@ -1745,8 +1759,11 @@ $("ocf").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
     MANUAL_OC = true;
+    const ex = f.name.match(/\d{1,2}-[A-Za-z]{3}-\d{4}/);
+    if (ex) $("oc-exp").value = ex[0];
     setOC(parseOC(await f.text()), null, "From uploaded CSV: " + f.name + " (live Greeks computed locally).", $("oc-exp").value || null, num("oc-lot") || 65, null);
-    toast("Loaded CSV: " + f.name);
+    saveDay();
+    e.target.value = "";
   } catch (x) { $("oc-atm-greeks").textContent = x.message; }
 });
 
@@ -1975,6 +1992,151 @@ async function loadData() {
   if ($("pane-ch").classList.contains("active")) renderTechCharts();
 }
 $("rf").addEventListener("click", loadData);
+
+/* ==================== HELP NOTES ==================== */
+const HELP = [
+  [/composite/i, "Overall score from −100 to +100. Above +25 leans bullish, below −25 bearish, near 0 means wait."],
+  [/technical snapshot|indicator matrix/i, "Trend and strength readings. Trust a direction more when most of them agree."],
+  [/option chain.*snapshot|option chain controls/i, "Shows where option traders hold positions. Use it to mark likely support and resistance."],
+  [/morning macro/i, "Overnight global cues and money flows. Check before 9:15."],
+  [/opening gap/i, "GIFT Nifty minus last close. After a big gap, wait 15 minutes before entering."],
+  [/volatility|india vix/i, "VIX is expected volatility. High VIX: trade smaller. Low VIX: premiums are cheaper."],
+  [/pivot|cpr/i, "Levels from yesterday's high, low and close. Above CPR leans bullish, below leans bearish."],
+  [/price, ema/i, "Candles with average price lines. Price above rising EMAs suggests an uptrend."],
+  [/override/i, "Type your own chart values if automatic data is missing."],
+  [/change-in-oi walls/i, "Tall call OI often acts as resistance, tall put OI as support."],
+  [/gamma exposure|gex/i, "An estimate. Positive suggests a calmer, range-bound market; negative suggests bigger swings."],
+  [/iv smile|iv skew/i, "Implied volatility by strike. Costlier puts than calls show demand for downside protection."],
+  [/greeks|atm.*straddle Θ/i, "Delta: price change per 1 Nifty point. Theta: daily time decay. Vega: effect of volatility. Gamma: how fast delta changes."],
+  [/position size/i, "Enter capital, entry and stop-loss to get how many lots fit your risk."],
+  [/before the first trade/i, "Tick every item before your first order."],
+  [/pillar weights/i, "How much each group counts in the score. Keep defaults until you have reason to change."],
+  [/pcr/i, "Put ÷ Call. Above 1.2 often leans bullish (put writing), below 0.8 bearish. Confirm with price."],
+  [/max pain/i, "Strike where option buyers lose most at expiry. A weak pull, mainly near expiry."],
+  [/wall|support|resist/i, "Strikes with the most OI. Watch for reversal or breakout there."],
+  [/expected range|straddle|1-sd/i, "Rough range the option prices imply up to expiry. Not a guarantee."],
+  [/ema/i, "Average price. Above it is strength, below it weakness."],
+  [/rsi/i, "Momentum, 0–100. Above 55 bullish, above 70 overbought, below 30 oversold."],
+  [/adx/i, "Trend strength, not direction. Above 25 trending, below 18 choppy."],
+  [/macd/i, "Momentum. Above its signal line is bullish, below is bearish."],
+  [/atr/i, "Average daily movement. Helps set a realistic stop-loss."],
+  [/volume|rvol/i, "Today's volume against the 20-day average. Above 1.3 gives a move more weight."],
+  [/supertrend/i, "Trend line. Bullish while price stays above it."],
+  [/bollinger/i, "Price band around the 20-day average. Band edges show a stretched move."],
+  [/swing range/i, "Highest and lowest price of the last 20 sessions."],
+  [/banknifty/i, "Bank stocks carry heavy weight in Nifty; use it to confirm direction."],
+  [/comparison/i, "Shows how positions moved from the first saved day to the last. Rising PCR means puts grew faster than calls."],
+  [/history/i, "Your saved daily chains. Compare PCR and walls from day to day."],
+];
+function addHelp() {
+  document.querySelectorAll("h2, h3, .kpi > span, #ind-tbl td.l b, .score-head .tag:first-child").forEach(el => {
+    if (el.dataset.h) return;
+    el.dataset.h = 1;
+    const hit = HELP.find(x => x[0].test(el.textContent));
+    if (!hit) return;
+    const s = document.createElement("small");
+    s.className = "help"; s.textContent = hit[1];
+    el.matches("h2, h3") ? el.after(s) : el.parentElement.appendChild(s);
+  });
+}
+new MutationObserver(addHelp).observe(document.querySelector(".wrap"), { childList: true, subtree: true });
+
+/* ==================== DAILY OPTION CHAIN HISTORY ==================== */
+const HKEY = "fb_oc_hist";
+const COLS = ["strike", ...["ce", "pe"].flatMap(p => ["OI", "Chg", "Vol", "LTP", "ChgLTP", "IV", "Bid", "Ask"].map(k => p + k))];
+const hRead = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || {}; } catch (e) { return {}; } };
+function hWrite(h) {
+  try { localStorage.setItem(HKEY, JSON.stringify(h)); return true; }
+  catch (e) { toast("Storage full. Download a backup, then delete old days."); return false; }
+}
+function saveDay() {
+  const a = OC_ANALYSIS, date = $("h-date").value;
+  if (!a || !MANUAL_OC || !date) { toast("Upload a CSV and check the date first"); return; }
+  const h = hRead(), exp = $("oc-exp").value;
+  h[date + "|" + exp] = { date, exp, spot: a.spot, pcr: a.pcr, sup: a.sup, res: a.res, mp: a.mp, rows: OC.map(r => COLS.map(c => r[c] || 0)) };
+  if (hWrite(h)) { renderHist(); toast("Saved " + date); }
+}
+function renderHist() {
+  renderCmp();
+  const h = hRead(), keys = Object.keys(h).sort().reverse();
+  $("h-body").innerHTML = keys.map(k => {
+    const d = h[k];
+    return '<tr><td class="l">' + esc(d.date) + "</td><td>" + esc(d.exp || "–") + "</td><td>" + fmt(d.spot, 0) + "</td><td>" + fmt(d.pcr) + "</td><td>" + esc(d.sup) + "</td><td>" + esc(d.res) + "</td><td>" + esc(d.mp) +
+      '</td><td><button class="sm" data-load="' + esc(k) + '">Load</button> <button class="sm" data-del="' + esc(k) + '">Delete</button></td></tr>';
+  }).join("") || '<tr><td colspan="8" class="c mute">No saved days yet. Upload a CSV above.</td></tr>';
+}
+$("h-date").value = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+$("h-save").onclick = saveDay;
+$("h-body").onclick = e => {
+  const { load, del } = e.target.dataset, h = hRead();
+  if (del) {
+    if (e.target.textContent !== "Sure?") { e.target.textContent = "Sure?"; return; }
+    delete h[del]; hWrite(h); renderHist();
+  }
+  if (load && h[load]) {
+    const d = h[load];
+    const rows = d.rows.map(v => Object.fromEntries(COLS.map((c, i) => [c, v[i]])));
+    MANUAL_OC = true; $("h-date").value = d.date; $("oc-exp").value = d.exp;
+    setOC(rows, d.spot, "Saved chain of " + d.date, d.exp || null, null, d.date + "T15:30:00+05:30");
+  }
+};
+$("h-exp").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([localStorage.getItem(HKEY) || "{}"], { type: "application/json" }));
+  a.download = "option-chain-backup.json"; a.click();
+};
+$("h-imp").onchange = async e => {
+  try {
+    const add = JSON.parse(await e.target.files[0].text());
+    if (!Object.values(add).every(d => d.date && Array.isArray(d.rows))) throw 0;
+    if (hWrite({ ...hRead(), ...add })) { renderHist(); toast("Backup restored"); }
+  } catch (x) { toast("Not a valid backup file"); }
+};
+let AUTO_H = {};
+const MET = { pcr: "PCR", spot: "Spot", mp: "Max pain", sup: "Support", res: "Resistance", ceOI: "Total call OI", peOI: "Total put OI" };
+const expMs = d => parseExpiryToIST(d.exp) || 0;
+function allDays() {
+  const all = { ...AUTO_H };
+  Object.entries(hRead()).forEach(([k, d]) => {
+    const tot = c => d.rows.reduce((a, r) => a + (r[COLS.indexOf(c)] || 0), 0);
+    all[k] = { ...d, ceOI: tot("ceOI"), peOI: tot("peOI"), src: "Upload" };
+  });
+  return Object.values(all);
+}
+function renderCmp() {
+  const mode = $("c-mode").value, m = $("c-met").value;
+  const groupOf = d => mode === "exp" ? d.exp : d.date.slice(0, 7);
+  const days = allDays().filter(d => groupOf(d));
+  const groups = [...new Set(days.map(groupOf))].sort((a, b) => mode === "exp" ? expMs({ exp: b }) - expMs({ exp: a }) : b.localeCompare(a));
+  const sel = $("c-per"), per = groups.includes(sel.value) ? sel.value : groups[0];
+  sel.innerHTML = groups.map(g => "<option>" + esc(g) + "</option>").join("");
+  if (per) sel.value = per;
+  const byDate = {};
+  days.filter(d => groupOf(d) === per).sort((a, b) => expMs(b) - expMs(a)).forEach(d => byDate[d.date] = d); // nearest expiry wins
+  const s = Object.keys(byDate).sort().map(k => byDate[k]);
+  if (!s.length) { $("c-chart").innerHTML = $("c-head").innerHTML = $("c-body").innerHTML = ""; $("c-note").textContent = "No saved days yet."; return; }
+  const a = s[0], b = s[s.length - 1], dp = k => k === "pcr" ? 2 : 0;
+  $("c-head").innerHTML = '<tr><th class="l">Measure</th><th>First: ' + a.date + "</th><th>Last: " + b.date + "</th><th>Change</th></tr>";
+  $("c-body").innerHTML = Object.entries(MET).map(([k, n]) => {
+    const x = b[k] - a[k];
+    return '<tr><td class="l">' + n + "</td><td>" + fmt(a[k], dp(k)) + "</td><td>" + fmt(b[k], dp(k)) + '</td><td class="' + (x > 0 ? "up" : x < 0 ? "dn" : "") + '">' + (x > 0 ? "+" : "") + fmt(x, dp(k)) + "</td></tr>";
+  }).join("");
+  const v = s.map(d => d[m]).filter(Number.isFinite), lo = Math.min(...v), hi = Math.max(...v);
+  const x = i => s.length > 1 ? 70 + i * 630 / (s.length - 1) : 385, y = n => hi === lo ? 90 : 160 - (n - lo) / (hi - lo) * 135;
+  const txt = (px, py, t) => '<text x="' + px + '" y="' + py + '" font-size="11" text-anchor="middle" fill="var(--mute)">' + t + "</text>";
+  const pts = s.map((d, i) => Number.isFinite(d[m]) ? [x(i), y(d[m]), d] : null).filter(Boolean);
+  $("c-chart").innerHTML = '<svg viewBox="0 0 730 200">' + txt(32, 29, fmt(hi, dp(m))) + txt(32, 164, fmt(lo, dp(m))) +
+    '<polyline fill="none" stroke="var(--acc)" stroke-width="2" points="' + pts.map(p => p[0] + "," + p[1]).join(" ") + '"/>' +
+    pts.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.5" fill="var(--acc)"><title>' + p[2].date + ": " + fmt(p[2][m], dp(m)) + "</title></circle>").join("") +
+    txt(x(0), 188, a.date.slice(5)) + (s.length > 1 ? txt(x(s.length - 1), 188, b.date.slice(5)) : "") + "</svg>";
+  $("c-note").textContent = s.length + " saved day(s). First and last mean the first and last days you have data for." + (mode === "month" ? " OI jumps when the expiry changes." : "");
+}
+$("c-met").innerHTML = Object.entries(MET).map(([k, n]) => '<option value="' + k + '">' + n + "</option>").join("");
+["c-mode", "c-per", "c-met"].forEach(i => $(i).onchange = renderCmp);
+const loadAuto = () => fetchWithTimeout("history.json?t=" + Date.now(), 7000).then(j => { AUTO_H = j; renderCmp(); }).catch(() => {});
+$("rf").addEventListener("click", loadAuto);
+loadAuto();
+renderHist(); addHelp();
 
 calcAll(); gap(); vix(); lv(); ps();
 loadData();

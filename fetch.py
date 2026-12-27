@@ -564,10 +564,23 @@ def nse_chain():
     if not rows:
         raise ValueError("empty chain")
     rows.sort(key=lambda r: r["strike"])
+    total_ce = sum(r["ceOI"] for r in rows)
+    total_pe = sum(r["peOI"] for r in rows)
+    pain = lambda s: sum(r["ceOI"] * max(0, s - r["strike"]) + r["peOI"] * max(0, r["strike"] - s) for r in rows)
+    summary = {
+        "spot": rnum(spot, 2),
+        "ceOI": total_ce,
+        "peOI": total_pe,
+        "pcr": rnum(total_pe / total_ce, 2) if total_ce else None,
+        "sup": max(rows, key=lambda r: r["peOI"])["strike"],
+        "res": max(rows, key=lambda r: r["ceOI"])["strike"],
+        "mp": min((r["strike"] for r in rows), key=pain),
+    }
     if spot:  # keep 30 strikes either side of spot
         i = min(range(len(rows)), key=lambda k: abs(rows[k]["strike"] - spot))
         rows = rows[max(0, i - 30): i + 31]
     return {
+        "summary": summary,
         "expiry": expiry,
         "expiries": expiries[:4],
         "timestamp": nse_ts,
@@ -614,6 +627,21 @@ out = {
 }
 with open("data.json", "w", encoding="utf-8") as f:
     json.dump(out, f, indent=2)
+
+# ---------- Daily history (one entry per trading day and expiry) ----------
+if oc and oc.get("summary"):
+    try:
+        with open("history.json", encoding="utf-8") as f:
+            hist = json.load(f)
+    except FileNotFoundError:
+        hist = {}
+    try:
+        day = datetime.strptime(oc["timestamp"].split()[0], "%d-%b-%Y").strftime("%Y-%m-%d")
+        hist[f"{day}|{oc['expiry']}"] = {"date": day, "exp": oc["expiry"], **oc["summary"]}
+        with open("history.json", "w", encoding="utf-8") as f:
+            json.dump(hist, f, indent=1)
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        print("History not updated:", e)
 
 print(
     f"Wrote data.json | updated={out['updated']} | "
