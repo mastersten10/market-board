@@ -3,58 +3,232 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pre-market bias board</title>
+<title>Nifty F&amp;O Bias Board</title>
 <style>
-:root{--bg:#f1f4f3;--sf:#fff;--ink:#17211f;--mute:#5a6864;--line:#d3dbd8;--bull:#0f7a5a;--bear:#b8412e;--acc:#2b4c7e;--soft:#e8eeec;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1619;--sf:#162024;--ink:#e6edeb;--mute:#93a39e;--line:#2a3a3f;--bull:#3fc79b;--bear:#ef7b63;--acc:#8fb0e6;--soft:#1d2b30;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0f1619;--sf:#162024;--ink:#e6edeb;--mute:#93a39e;--line:#2a3a3f;--bull:#3fc79b;--bear:#ef7b63;--acc:#8fb0e6;--soft:#1d2b30;color-scheme:dark}
+:root{
+  --bg:#f2f5f4;--sf:#ffffff;--sf2:#f7f9f8;--ink:#16201e;--mute:#5b6965;--line:#d5ddd9;
+  --bull:#0f7a5a;--bull-bg:rgba(15,122,90,.10);
+  --bear:#b8412e;--bear-bg:rgba(184,65,46,.10);
+  --warn:#9a6700;--warn-bg:rgba(154,103,0,.11);
+  --acc:#234a7e;--acc-bg:rgba(35,74,126,.10);
+  --soft:#e8eeec;--atm-bg:rgba(35,74,126,.09);
+  --shadow:0 1px 2px rgba(0,0,0,.04);
+  --r:10px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1417;--sf:#141e22;--sf2:#182429;--ink:#e7eeec;--mute:#90a29c;--line:#26363c;
+    --bull:#3fc79b;--bull-bg:rgba(63,199,155,.13);
+    --bear:#ef7b63;--bear-bg:rgba(239,123,99,.13);
+    --warn:#e3b341;--warn-bg:rgba(227,179,65,.13);
+    --acc:#8ab0ec;--acc-bg:rgba(138,176,236,.13);
+    --soft:#1d2b31;--atm-bg:rgba(138,176,236,.12);
+    --shadow:0 1px 3px rgba(0,0,0,.28);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1417;--sf:#141e22;--sf2:#182429;--ink:#e7eeec;--mute:#90a29c;--line:#26363c;
+  --bull:#3fc79b;--bull-bg:rgba(63,199,155,.13);
+  --bear:#ef7b63;--bear-bg:rgba(239,123,99,.13);
+  --warn:#e3b341;--warn-bg:rgba(227,179,65,.13);
+  --acc:#8ab0ec;--acc-bg:rgba(138,176,236,.13);
+  --soft:#1d2b31;--atm-bg:rgba(138,176,236,.12);
+  --shadow:0 1px 3px rgba(0,0,0,.28);
+  color-scheme:dark;
+}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
-.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
-h1,h2,.big{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:600;margin:0}
-h1{font-size:26px}h2{font-size:18px;margin-bottom:8px}
-.sub{color:var(--mute);margin:4px 0 18px;max-width:62ch}
-.grid{display:grid;gap:16px;grid-template-areas:"v" "i" "t";grid-template-columns:minmax(0,1fr)}
-@media(min-width:880px){.grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"i v" "i t";align-items:start}}
-#v{grid-area:v}#i{grid-area:i}#t{grid-area:t}
-@media(min-width:880px){#v{position:sticky;top:12px}}
-.card{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:16px}
-.card+.card{margin-top:16px}
-.big{font-size:56px;line-height:1}
-.verdict{font-size:20px;font-family:Georgia,serif;margin:6px 0 2px}
-.tag{color:var(--mute);font-size:13px}
-.meter{position:relative;height:12px;background:var(--soft);border-radius:6px;margin:14px 0 4px;overflow:hidden}
-.meter i{position:absolute;top:0;bottom:0;background:var(--bull)}
-.meter::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
-.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
-.drivers{margin:12px 0 0;padding:0;list-style:none;font-size:14px}
-.drivers li{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid var(--line)}
-.up{color:var(--bull)}.dn{color:var(--bear)}
-.grp{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--acc)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 108px 74px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.row small{display:block;color:var(--mute);font-size:12px;line-height:1.3}
+html{scroll-padding-top:64px}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:14.5px/1.48 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-variant-numeric:tabular-nums;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.wrap{max-width:1280px;margin:0 auto;padding:16px 14px 56px}
+h1,h2,h3,.big,.verdict{font-family:"Iowan Old Style",Georgia,"Times New Roman",serif;font-weight:600;margin:0}
+h1{font-size:25px;letter-spacing:-.01em}
+h2{font-size:17.5px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h3{font-size:14.5px;margin:0 0 6px}
+.sub{color:var(--mute);margin:3px 0 6px;max-width:68ch;font-size:13.5px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fresh-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block;flex:0 0 auto}
+.dot.ok{background:var(--bull)}.dot.stale{background:var(--warn)}.dot.err{background:var(--bear)}
+
+/* Sticky tab bar */
+.tabs{
+  position:sticky;top:0;z-index:20;
+  display:flex;gap:4px;overflow-x:auto;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:10px 0 8px;margin:12px 0 16px;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  font:600 13.5px/1 system-ui,-apple-system,sans-serif;
+  padding:8px 13px;border-radius:999px;border:1px solid transparent;
+  background:transparent;color:var(--mute);cursor:pointer;white-space:nowrap;
+}
+.tab:hover{color:var(--ink);background:var(--soft)}
+.tab.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+:root[data-theme="dark"] .tab.active{color:#0d1417}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tab.active{color:#0d1417}}
+.pane{display:none}.pane.active{display:block}
+
+/* Grid & Cards */
+.grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){
+  .grid-ov{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+  .sticky-col{position:sticky;top:58px}
+}
+.grid-2{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:15px;box-shadow:var(--shadow)}
+.card+.card{margin-top:14px}
+.grid-2>.card+.card,.kpi-grid>.kpi+.kpi{margin-top:0}
+
+/* Pills & Badges */
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;
+  background:var(--soft);color:var(--ink);white-space:nowrap;
+}
+.pill.up{background:var(--bull-bg);color:var(--bull)}
+.pill.dn{background:var(--bear-bg);color:var(--bear)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.acc{background:var(--acc-bg);color:var(--acc)}
+.up{color:var(--bull)}.dn{color:var(--bear)}.warn{color:var(--warn)}.acc{color:var(--acc)}.mute{color:var(--mute)}
+
+/* Score & Confluence */
+.score-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.big{font-size:52px;line-height:1}
+.verdict{font-size:20px;margin:4px 0 2px}
+.tag{color:var(--mute);font-size:12.5px}
+.meter{position:relative;height:11px;background:var(--soft);border-radius:6px;margin:12px 0 4px;overflow:hidden}
+.meter i{position:absolute;top:0;bottom:0;background:var(--bull);transition:width .2s,left .2s}
+.meter::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.45}
+.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute)}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:480px){.pillars{grid-template-columns:1fr}}
+.pillar{background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.pillar .pl-lbl{font-size:11.5px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between}
+.pillar .pl-val{font-size:20px;font-weight:700;margin:2px 0}
+.pillar .meter{height:6px;margin:4px 0 2px}
+.drivers{margin:12px 0 0;padding:0;list-style:none;font-size:13px}
+.drivers li{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.playbook{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--acc-bg);border:1px solid var(--line);font-size:13px}
+.playbook b{display:block;margin-bottom:2px;color:var(--acc)}
+
+/* Morning input rows */
+.sec{margin-bottom:14px}
+.sec:last-child{margin-bottom:0}
+.grp{margin:0 0 4px;font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 104px 68px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}
+.row small{display:block;color:var(--mute);font-size:11.5px;line-height:1.25}
 .inp{display:flex;align-items:center;gap:4px}
-input[type=number]{width:100%;min-width:0;padding:7px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
-input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
-.u{color:var(--mute);font-size:12px;min-width:22px}
-.mb{position:relative;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}
+input[type=number],input[type=text],select{
+  width:100%;min-width:0;padding:6px 7px;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;
+}
+input[type=file]{font-size:12px;max-width:100%;color:var(--mute)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.u{color:var(--mute);font-size:11.5px;min-width:22px}
+.mb{position:relative;height:7px;background:var(--soft);border-radius:4px;overflow:hidden}
 .mb i{position:absolute;top:0;bottom:0}
 .mb::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--mute)}
-.sec{margin-bottom:18px}
-.f{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-bottom:10px}
-.f label{font-size:13px;color:var(--mute)}
-.f input{margin-top:2px}
-.out{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
-.out div{display:flex;justify-content:space-between;padding:2px 0}
-button{font:inherit;border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
-button.p{background:var(--acc);border-color:var(--acc);color:var(--sf)}
-.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:14px}
-.chk input{margin-top:4px}
-.note{font-size:12.5px;color:var(--mute);margin-top:8px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 96px}.row .mb{grid-column:1/-1}.big{font-size:46px}}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 96px}.row .mb{grid-column:1/-1}.big{font-size:44px}}
+
+/* Forms, Outputs & KPIs */
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-bottom:10px}
+.f-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.f-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:600px){.f-3,.f-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.f label{font-size:12px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.out{background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.out div{display:flex;justify-content:space-between;gap:8px;padding:2.5px 0}
+.out div.blk{display:block;color:var(--mute);font-size:12px;padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:8px}
+.kpi{background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
+.kpi span{display:block;font-size:11.5px;color:var(--mute)}
+.kpi strong{display:block;font-size:16.5px;margin-top:1px}
+.kpi small{display:block;font-size:11px;color:var(--mute);margin-top:1px}
+
+/* Buttons */
+button{
+  font:500 13px/1.2 system-ui,-apple-system,sans-serif;
+  border:1px solid var(--line);background:var(--sf);color:var(--ink);
+  border-radius:6px;padding:6.5px 10px;cursor:pointer;white-space:nowrap;
+}
+button:hover{background:var(--soft)}
+button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+:root[data-theme="dark"] button.p{color:#0d1417}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button.p{color:#0d1417}}
+button.sm{padding:4px 8px;font-size:12px}
+button.chip{border-radius:999px;padding:4px 10px;font-size:12px}
+button.chip.active{background:var(--acc-bg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+/* Charts */
+.chart-wrap{position:relative;width:100%;margin-top:8px}
+.chart-wrap svg{display:block;width:100%;height:auto;user-select:none;touch-action:pan-y}
+.chart-tt{
+  position:absolute;top:6px;left:8px;pointer-events:none;
+  background:var(--sf);border:1px solid var(--line);border-radius:6px;
+  padding:5px 8px;font-size:11.5px;box-shadow:var(--shadow);
+  opacity:0;transition:opacity .12s;max-width:260px;z-index:5;
+}
+.chart-tt.show{opacity:1}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:12.2px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:var(--sf2);color:var(--mute);font-weight:600;position:sticky;top:0;z-index:2;font-size:11.3px}
+td.l,th.l{text-align:left}
+td.c,th.c{text-align:center}
+tbody tr:last-child td{border-bottom:none}
+.oc-tbl th.strk,.oc-tbl td.strk{
+  position:sticky;left:0;z-index:3;text-align:center;font-weight:700;
+  background:var(--sf2);border-left:1px solid var(--line);border-right:1px solid var(--line);
+}
+.oc-tbl tr.atm td{background:var(--atm-bg)}
+.oc-tbl tr.atm td.strk{background:var(--acc-bg);color:var(--acc)}
+.oc-tbl td.oi-cell{position:relative;min-width:74px}
+.oc-tbl td.oi-cell .oib{position:absolute;top:2px;bottom:2px;opacity:.2;pointer-events:none}
+.oc-tbl td.oi-ce .oib{right:0;background:var(--bear)}
+.oc-tbl td.oi-pe .oib{left:0;background:var(--bull)}
+.oc-tbl td.pick{cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px}
+.oc-tbl td.pick:hover{background:var(--acc-bg);color:var(--acc)}
+.tag-mini{display:inline-block;padding:0 4px;border-radius:3px;font-size:9.5px;font-weight:700;margin-left:3px;vertical-align:middle}
+.tag-cw{background:var(--bear-bg);color:var(--bear)}
+.tag-pw{background:var(--bull-bg);color:var(--bull)}
+.tag-mp{background:var(--warn-bg);color:var(--warn)}
+.tag-atm{background:var(--acc-bg);color:var(--acc)}
+.bu-lb{color:var(--bull);font-weight:600}
+.bu-sb{color:var(--bear);font-weight:600}
+.bu-sc{color:var(--acc);font-weight:600}
+.bu-lu{color:var(--warn);font-weight:600}
+
+/* Checklist & misc */
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:13.5px;border-top:1px solid var(--line)}
+.chk:first-child{border-top:none}
+.chk input{margin-top:3px;flex:0 0 auto}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+.alert{padding:9px 11px;border-radius:8px;font-size:12.5px;border:1px solid var(--line);background:var(--warn-bg);color:var(--ink);margin-top:10px}
+.toast{
+  position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
+  background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;
+  font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .18s;z-index:50;
+}
+.toast.show{opacity:1}
+.divider{height:1px;background:var(--line);margin:12px 0}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#173631">
@@ -62,268 +236,1749 @@ button.p{background:var(--acc);border-color:var(--acc);color:var(--sf)}
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Bias board">
+<meta name="apple-mobile-web-app-title" content="F&O Board">
 </head>
 <body>
 <div class="wrap">
-<div class="top"><div><h1>Pre-market bias board</h1>
-<p class="sub">Type in this morning’s moves. The board weighs them into one bias score, then helps with the gap, levels and position size.</p><p class="note" id="fr">Loading latest data…</p></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rf" type="button">Refresh data</button><button id="rs" type="button">Clear all</button></div></div>
+  <header class="top">
+    <div>
+      <h1>Nifty F&amp;O Bias Board</h1>
+      <p class="sub">Macro cues, EMA / RSI / ADX / Volume trend, Black-Scholes option Greeks, GEX &amp; lot-aware risk sizing in one place.</p>
+      <div class="fresh-bar"><span class="dot" id="fdot"></span><span id="fr">Loading latest data…</span></div>
+    </div>
+    <div class="actions">
+      <button id="th" type="button" title="Toggle light/dark theme">Theme</button>
+      <button id="cp" type="button" title="Copy a concise pre-trade brief">Copy brief</button>
+      <button id="rf" type="button">Refresh data</button>
+      <button id="rs" type="button">Clear all</button>
+    </div>
+  </header>
 
-<div class="grid">
-<section class="card" id="v" aria-live="polite">
-<div class="tag">Bias score</div>
-<div class="big" id="sc">–</div>
-<div class="verdict" id="vd">Enter a few values</div>
-<div class="tag" id="cv"></div>
-<div class="meter"><i id="mf"></i></div>
-<div class="scale"><span>Bearish −100</span><span>0</span><span>+100 Bullish</span></div>
-<ul class="drivers" id="dr"></ul>
-<p class="note" id="gd"></p>
-</section>
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections">
+    <button class="tab active" data-tab="ov" role="tab" aria-selected="true">Overview</button>
+    <button class="tab" data-tab="ch" role="tab" aria-selected="false">Charts &amp; Tech</button>
+    <button class="tab" data-tab="oc" role="tab" aria-selected="false">Option Chain &amp; Greeks</button>
+    <button class="tab" data-tab="tl" role="tab" aria-selected="false">Risk &amp; Checklist</button>
+  </nav>
 
-<section class="card" id="i">
-<h2>Morning inputs</h2>
-<p class="note" style="margin-top:0">Use the % change for each (leave blank if you don’t have it). Red means the move is bad for Nifty, green means good, with direction already built in.</p>
-<div id="rows"></div><p class="note" id="sv"></p>
-</section>
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <div class="pane active" id="pane-ov">
+    <div class="grid grid-ov">
+      <div class="sticky-col">
+        <section class="card" aria-live="polite">
+          <div class="score-head">
+            <div>
+              <div class="tag">Composite F&amp;O Bias</div>
+              <div class="big" id="sc">–</div>
+            </div>
+            <div style="text-align:right">
+              <div id="conf-pill"></div>
+              <div class="tag" id="cv" style="margin-top:4px"></div>
+            </div>
+          </div>
+          <div class="verdict" id="vd">Loading market data…</div>
+          <div class="meter"><i id="mf"></i></div>
+          <div class="scale"><span>Bearish −100</span><span>0</span><span>+100 Bullish</span></div>
 
-<div id="t">
-<section class="card">
-<h2>Opening gap</h2>
-<div class="f"><label>GIFT Nifty now<input type="number" step="any" inputmode="decimal" id="gp"></label>
-<label>Nifty previous close<input type="number" step="any" inputmode="decimal" id="pc"></label></div>
-<div class="out"><div><span>Gap (points)</span><b id="g1">–</b></div><div><span>Gap (%)</span><b id="g2">–</b></div></div>
-<p style="margin:10px 0 0"><button type="button" class="p" id="ug">Use in score</button></p>
-</section>
+          <div class="pillars" id="pillars">
+            <div class="pillar">
+              <div class="pl-lbl"><span>Macro</span><span id="pw-m">35%</span></div>
+              <div class="pl-val" id="ps-m">–</div>
+              <div class="meter"><i id="pm-m"></i></div>
+              <div class="tag" id="pc-m">No inputs</div>
+            </div>
+            <div class="pillar">
+              <div class="pl-lbl"><span>Technicals</span><span id="pw-t">35%</span></div>
+              <div class="pl-val" id="ps-t">–</div>
+              <div class="meter"><i id="pm-t"></i></div>
+              <div class="tag" id="pc-t">Waiting</div>
+            </div>
+            <div class="pillar">
+              <div class="pl-lbl"><span>Options</span><span id="pw-o">30%</span></div>
+              <div class="pl-val" id="ps-o">–</div>
+              <div class="meter"><i id="pm-o"></i></div>
+              <div class="tag" id="pc-o">Waiting</div>
+            </div>
+          </div>
 
-<section class="card">
-<h2>Volatility check</h2>
-<div class="f"><label>India VIX level<input type="number" step="any" inputmode="decimal" id="vx"></label></div>
-<div class="out" id="vo">Enter VIX to see the regime.</div>
-</section>
+          <ul class="drivers" id="dr"></ul>
+          <div class="playbook" id="pb" style="display:none"></div>
+          <p class="note" id="gd"></p>
+        </section>
 
-<section class="card">
-<h2>Pivot and CPR levels</h2>
-<div class="f"><label>Prev high<input type="number" step="any" inputmode="decimal" id="ph"></label>
-<label>Prev low<input type="number" step="any" inputmode="decimal" id="pl"></label>
-<label>Prev close<input type="number" step="any" inputmode="decimal" id="pcl"></label></div>
-<div class="out" id="lv">Enter yesterday’s high, low and close.</div>
-</section>
+        <section class="card">
+          <h2>Technical Snapshot <button type="button" class="sm" data-goto="ch">Open charts →</button></h2>
+          <div class="kpi-grid" id="ov-tech"><div class="tag">Waiting for technical data…</div></div>
+          <p class="note" id="ov-tech-note"></p>
+        </section>
 
-<section class="card">
-<h2>Option chain</h2>
-<p class="note" style="margin-top:0" id="ocs">Loads automatically each morning. If it’s missing, download the Nifty CSV from NSE’s option chain page and choose it here.</p>
-<div class="f"><label>NSE option chain CSV<input type="file" accept=".csv" id="ocf"></label>
-<label>Spot<input type="number" step="any" inputmode="decimal" id="ocp"></label></div>
-<div class="out" id="oco">Waiting for option chain data.</div>
-</section>
+        <section class="card">
+          <h2>Option Chain &amp; Greeks Snapshot <button type="button" class="sm" data-goto="oc">Full chain →</button></h2>
+          <div class="kpi-grid" id="ov-oc"><div class="tag">Waiting for option chain…</div></div>
+          <p class="note" id="ov-oc-note"></p>
+        </section>
+      </div>
 
-<section class="card">
-<h2>Position size</h2>
-<div class="f"><label>Capital (₹)<input type="number" step="any" inputmode="decimal" id="cap"></label>
-<label>Risk per trade (%)<input type="number" step="any" inputmode="decimal" id="rk" value="1"></label>
-<label>Entry<input type="number" step="any" inputmode="decimal" id="en"></label>
-<label>Stop-loss<input type="number" step="any" inputmode="decimal" id="sl"></label>
-<label>Target<input type="number" step="any" inputmode="decimal" id="tg"></label></div>
-<div class="out" id="ps">Fill capital, entry and stop-loss.</div>
-</section>
+      <div>
+        <section class="card">
+          <h2>Morning Macro &amp; Flow Inputs</h2>
+          <p class="note" style="margin-top:0">Red = bearish for Nifty, green = bullish (direction already inverted for USD/INR, DXY, yields, VIX, crude, gold). Enter GIFT Nifty &amp; FII/DII manually if missing.</p>
+          <div id="rows"></div>
+          <p class="note" id="sv"></p>
+        </section>
 
-<section class="card">
-<h2>Before the first trade</h2>
-<div id="ck"></div>
-<p class="note">Ticks reset each day and stay on this device.</p>
-</section>
+        <div class="grid-2" style="margin-top:14px">
+          <section class="card">
+            <h2>Opening Gap</h2>
+            <div class="f">
+              <label>GIFT Nifty now<input type="number" step="any" inputmode="decimal" id="gp"></label>
+              <label>Nifty prev close<input type="number" step="any" inputmode="decimal" id="pc"></label>
+            </div>
+            <div class="out">
+              <div><span>Gap (points)</span><b id="g1">–</b></div>
+              <div><span>Gap (%)</span><b id="g2">–</b></div>
+            </div>
+            <div class="btn-row" style="margin-top:9px">
+              <button type="button" class="p sm" id="ug">Use in score</button>
+              <button type="button" class="sm" id="gp-spot">Use OC spot as prev</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Volatility Regime</h2>
+            <div class="f"><label>India VIX level<input type="number" step="any" inputmode="decimal" id="vx"></label></div>
+            <div class="out" id="vo">Enter VIX to see the regime.</div>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2>Pivot &amp; CPR Levels <span class="tag" id="cpr-src"></span></h2>
+          <div class="f f-3">
+            <label>Prev high<input type="number" step="any" inputmode="decimal" id="ph"></label>
+            <label>Prev low<input type="number" step="any" inputmode="decimal" id="pl"></label>
+            <label>Prev close<input type="number" step="any" inputmode="decimal" id="pcl"></label>
+          </div>
+          <div class="out" id="lv">Enter yesterday’s high, low and close.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: CHARTS & TECH ==================== -->
+  <div class="pane" id="pane-ch">
+    <section class="card">
+      <h2>
+        <span>Nifty Price, EMA, Volume &amp; RSI</span>
+        <span class="btn-row">
+          <button type="button" class="chip active" data-tf="daily">Daily</button>
+          <button type="button" class="chip" data-tf="intraday">1H</button>
+          <button type="button" class="chip active" id="tg-candle">Candles</button>
+          <button type="button" class="chip active" id="tg-levels">Pivot / Walls</button>
+          <button type="button" class="chip" id="tg-e200">EMA 200</button>
+        </span>
+      </h2>
+      <div id="tech-chart-box">
+        <p class="note">Loading OHLCV history… Run the updated <code>fetch.py</code> workflow to populate daily &amp; 1H candles, EMAs, RSI, MACD, ADX, ATR &amp; Volume.</p>
+      </div>
+      <div class="legend" id="chart-legend" style="display:none">
+        <span><i style="background:#f59e0b"></i>EMA 9</span>
+        <span><i style="background:#2b6cb0"></i>EMA 20</span>
+        <span><i style="background:#9f4a9e"></i>EMA 50</span>
+        <span><i style="background:#64748b"></i>EMA 200</span>
+        <span><i style="background:var(--bull)"></i>Put Wall / S1</span>
+        <span><i style="background:var(--bear)"></i>Call Wall / R1</span>
+        <span><i style="background:var(--warn)"></i>Pivot</span>
+      </div>
+    </section>
+
+    <div class="grid-2" style="margin-top:14px">
+      <section class="card">
+        <h2>Indicator Matrix <span class="tag" id="ind-asof"></span></h2>
+        <div class="tbl-wrap" style="margin-top:6px">
+          <table>
+            <thead><tr><th class="l">Indicator</th><th>Value</th><th>Detail / Ref</th><th class="c">Signal</th></tr></thead>
+            <tbody id="ind-tbl"><tr><td colspan="4" class="c mute">Waiting for technical data.</td></tr></tbody>
+          </table>
+        </div>
+        <p class="note" id="vol-src-note"></p>
+      </section>
+
+      <section class="card">
+        <h2>Manual Technical Override</h2>
+        <p class="note" style="margin-top:0">Optional: type TradingView values here if live OHLCV hasn’t loaded yet or you want to test another timeframe (saved on device).</p>
+        <div class="f">
+          <label>Spot / Price<input type="number" step="any" id="mt_price"></label>
+          <label>EMA 9<input type="number" step="any" id="mt_e9"></label>
+          <label>EMA 20<input type="number" step="any" id="mt_e20"></label>
+          <label>EMA 50<input type="number" step="any" id="mt_e50"></label>
+          <label>EMA 200<input type="number" step="any" id="mt_e200"></label>
+          <label>RSI (14)<input type="number" step="any" id="mt_rsi"></label>
+          <label>ADX (14)<input type="number" step="any" id="mt_adx"></label>
+          <label>Rel. Volume (RVOL)<input type="number" step="any" id="mt_rvol" placeholder="e.g. 1.35"></label>
+          <label>MACD signal
+            <select id="mt_macd"><option value="">Auto / blank</option><option value="bull">Bullish (above signal)</option><option value="bear">Bearish (below signal)</option></select>
+          </label>
+          <label>Supertrend (10,3)
+            <select id="mt_st"><option value="">Auto / blank</option><option value="bull">Bullish (Green)</option><option value="bear">Bearish (Red)</option></select>
+          </label>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="p sm" id="mt_apply">Apply override</button>
+          <button type="button" class="sm" id="mt_clear">Use auto data</button>
+        </div>
+        <p class="note" id="mt_status"></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 3: OPTION CHAIN & GREEKS ==================== -->
+  <div class="pane" id="pane-oc">
+    <section class="card">
+      <h2>
+        <span>Option Chain Controls</span>
+        <span class="btn-row">
+          <button type="button" class="chip active" data-win="10">ATM ±10</button>
+          <button type="button" class="chip" data-win="16">ATM ±16</button>
+          <button type="button" class="chip" data-win="999">All strikes</button>
+        </span>
+      </h2>
+      <p class="note" style="margin-top:0" id="ocs">Auto-loads from data.json (or upload a fresh NSE Option Chain CSV anytime).</p>
+      <div class="f f-4" style="margin-top:8px">
+        <label>NSE Option Chain CSV<input type="file" accept=".csv" id="ocf"></label>
+        <label>Spot price<input type="number" step="any" inputmode="decimal" id="ocp"></label>
+        <label>Days to Expiry (DTE)<input type="number" step="0.05" min="0.05" inputmode="decimal" id="oc-dte"></label>
+        <label>Risk-free rate (%)<input type="number" step="0.1" inputmode="decimal" id="oc-r" value="6.5"></label>
+      </div>
+      <div class="f f-4">
+        <label>Lot size<input type="number" step="1" min="1" id="oc-lot" value="65"></label>
+        <label>Expiry label<input type="text" id="oc-exp" placeholder="e.g. 29-Dec-2026" readonly></label>
+        <label style="grid-column:span 2;justify-content:flex-end">
+          <span style="display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mute)">
+            <input type="checkbox" id="oc-greeks" checked style="width:auto"> Show Greeks (Δ, Γ, Θ, ν) in table
+            <input type="checkbox" id="oc-vol" checked style="width:auto;margin-left:8px"> Show Volume &amp; Buildup
+          </span>
+        </label>
+      </div>
+      <div class="kpi-grid" id="oc-kpis" style="margin-top:8px"></div>
+      <div id="oc-atm-greeks" class="out" style="margin-top:10px">Waiting for option chain data.</div>
+    </section>
+
+    <div class="grid-2" style="margin-top:14px">
+      <section class="card">
+        <h2>OI &amp; Change-in-OI Walls</h2>
+        <div class="btn-row" style="margin-bottom:4px">
+          <button type="button" class="chip active" data-oim="oi">Total OI</button>
+          <button type="button" class="chip" data-oim="chg">Change in OI</button>
+          <button type="button" class="chip" data-oim="vol">Volume</button>
+        </div>
+        <div class="chart-wrap" id="chart-oi"></div>
+      </section>
+
+      <section class="card">
+        <h2>Net Gamma Exposure (GEX)</h2>
+        <p class="note" style="margin-top:0">Positive (green) = dealer long gamma (mean-reverting / pinning). Negative (red) = short gamma (amplified breakouts).</p>
+        <div class="chart-wrap" id="chart-gex"></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px">
+      <h2>IV Smile / Skew Curve</h2>
+      <div class="chart-wrap" id="chart-iv"></div>
+      <div class="legend">
+        <span><i style="background:var(--bear)"></i>Call IV (%)</span>
+        <span><i style="background:var(--bull)"></i>Put IV (%)</span>
+        <span><i style="background:var(--warn)"></i>India VIX</span>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>
+        <span>Greeks Option Chain <span class="tag">(click any CE/PE LTP to send to Position Size →)</span></span>
+        <span class="tag" id="oc-iv-warn"></span>
+      </h2>
+      <div class="tbl-wrap">
+        <table class="oc-tbl" id="oc-tbl">
+          <thead id="oc-thead"></thead>
+          <tbody id="oc-tbody"><tr><td class="c mute" style="padding:16px">Waiting for option chain data.</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">* Indicates IV was 0/missing on NSE (typically deep ITM) and inferred from the paired option / ATM IV so Greeks remain valid. Buildup requires NSE LTP change (`ceChgLTP`/`peChgLTP`) + OI change (`ceChg`/`peChg`). Dealer GEX is a standard estimate assuming net short puts / long calls.</p>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 4: RISK & CHECKLIST ==================== -->
+  <div class="pane" id="pane-tl">
+    <div class="grid-2">
+      <section class="card">
+        <h2>
+          <span>Position Size &amp; Greeks Risk</span>
+          <span class="btn-row">
+            <button type="button" class="chip active" data-pm="lot">F&amp;O Lots</button>
+            <button type="button" class="chip" data-pm="eq">Equity / Pts</button>
+          </span>
+        </h2>
+        <div class="btn-row" id="lot-presets" style="margin-bottom:8px">
+          <span class="tag">Lot size:</span>
+          <button type="button" class="chip active" data-lot="65">NIFTY 65</button>
+          <button type="button" class="chip" data-lot="30">BANKNIFTY 30</button>
+          <button type="button" class="chip" data-lot="60">FINNIFTY 60</button>
+          <button type="button" class="chip" data-lot="120">MIDCP 120</button>
+        </div>
+        <div id="ps-picked" class="pill acc" style="display:none;margin-bottom:8px"></div>
+        <div class="f f-3">
+          <label>Capital (₹)<input type="number" step="any" inputmode="decimal" id="cap" placeholder="e.g. 200000"></label>
+          <label>Risk per trade (%)<input type="number" step="any" inputmode="decimal" id="rk" value="1"></label>
+          <label id="lbl-lot">Lot size<input type="number" step="1" min="1" id="ps-lot" value="65"></label>
+          <label>Entry price<input type="number" step="any" inputmode="decimal" id="en"></label>
+          <label>Stop-loss<input type="number" step="any" inputmode="decimal" id="sl"></label>
+          <label>Target<input type="number" step="any" inputmode="decimal" id="tg"></label>
+          <label>Option Delta (opt.)<input type="number" step="0.01" id="ps-d" placeholder="e.g. 0.50"></label>
+          <label>Option Theta / day (opt.)<input type="number" step="0.1" id="ps-t" placeholder="e.g. -18.5"></label>
+          <label>Side
+            <select id="ps-side"><option value="auto">Auto (from SL)</option><option value="buy">Buyer (debit)</option><option value="sell">Seller (credit)</option></select>
+          </label>
+        </div>
+        <div class="out" id="ps">Fill capital, entry and stop-loss to compute safe quantity &amp; Greeks risk.</div>
+        <p class="note">NSE circular NSE/FAOP/70616 lot sizes effective Jan 2026 series onwards: NIFTY 65, BANKNIFTY 30, FINNIFTY 60, MIDCPNIFTY 120.</p>
+      </section>
+
+      <section class="card">
+        <h2>Before the First Trade</h2>
+        <div id="ck"></div>
+        <p class="note">Ticks reset automatically each calendar day and stay on this device.</p>
+
+        <div class="divider"></div>
+        <h3>Composite Pillar Weights</h3>
+        <p class="note" style="margin-top:0">Tune how much each pillar affects the composite F&amp;O score (auto-normalized to 100%).</p>
+        <div class="f f-3" style="margin-top:6px">
+          <label>Macro &amp; Flows<input type="number" min="0" max="100" id="wt-m" value="35"></label>
+          <label>Technicals<input type="number" min="0" max="100" id="wt-t" value="35"></label>
+          <label>Options &amp; Greeks<input type="number" min="0" max="100" id="wt-o" value="30"></label>
+        </div>
+        <button type="button" class="sm" id="wt-reset">Reset weights</button>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:14px">
+      <h2>How the Board Scores Trends (Disclaimer)</h2>
+      <p class="note" style="margin-top:0">
+        This tool is a disciplined rule-based checklist aid — not a forecast or financial advice.
+        <b>Macro (35%)</b> weighs GIFT Nifty, US/Asia closes, FX/rates, VIX change, FII/DII flows &amp; commodities.
+        <b>Technicals (35%)</b> scores Nifty Daily + 1H EMA alignment (9/20/50/200), Wilder RSI-14, MACD, ADX/+DI/−DI, Supertrend, Relative Volume &amp; BankNifty confirmation.
+        <b>Options &amp; Greeks (30%)</b> scores OI PCR, Chg-in-OI PCR, Volume PCR, Spot vs Put/Call walls, Max Pain, IV Skew &amp; Net GEX.
+        Always respect position limits, liquidity (bid/ask spread), and event risk (RBI/Fed/CPI/Expiry).
+      </p>
+    </section>
+  </div>
 </div>
-</div>
-<p class="note">A checklist aid built on rules of thumb, not a forecast. Weights are editable in the code and worth tuning against your own trade log.</p>
-</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const R=[
-["Opening cues","gift","GIFT Nifty vs Nifty close","%",20,1,0.8,"Use the gap calculator"],
-["Global markets","spx","S&P 500 (last close)","%",8,1,1],
-["Global markets","ndq","Nasdaq (last close)","%",8,1,1.5,"Matters most for IT stocks"],
-["Global markets","asia","Asian markets, average","%",8,1,1,"Nikkei, Hang Seng, KOSPI"],
-["Currency and rates","inr","USD/INR change","%",6,-1,0.4,"Rupee weakening is negative"],
-["Currency and rates","dxy","Dollar Index change","%",6,-1,0.5],
-["Currency and rates","y10","US 10-year yield change","bps",6,-1,8,"Rising yields pressure equities"],
-["Fear and flows","vix","India VIX change","%",10,-1,5,"Rising VIX means rising fear"],
-["Fear and flows","fii","FII net buy/sell, previous day","₹ cr",14,1,3000,"Negative if net selling"],
-["Fear and flows","dii","DII net buy/sell, previous day","₹ cr",4,1,3000],
-["Fear and flows","pcr","Nifty PCR (OI)","ratio",6,1,0.3,"Above 1 leans bullish, below leans bearish"],
-["Commodities","oil","Crude oil change","%",8,-1,2,"Higher crude hurts India"],
-["Commodities","gold","Gold change","%",2,-1,1.5,"Sharp rise can signal risk-off"]
-];
-const $=id=>document.getElementById(id), cl=(x,a,b)=>Math.max(a,Math.min(b,x));
-const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
-const fmt=(x,d=2)=>x.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d});
-const TW=R.reduce((a,r)=>a+r[4],0);
-let html="",last="";
-R.forEach(r=>{
- if(r[0]!==last){html+=(last?"</div>":"")+'<div class="sec"><div class="grp">'+r[0]+"</div>";last=r[0]}
- html+='<div class="row"><div>'+r[2]+(r[7]?"<small>"+r[7]+"</small>":"")+'</div><div class="inp"><input type="number" step="any" inputmode="decimal" id="in_'+r[1]+'" aria-label="'+r[2]+'"><span class="u">'+r[3]+'</span></div><div class="mb"><i id="b_'+r[1]+'"></i></div></div>';
-});
-$("rows").innerHTML=html+"</div>";
-
-function calc(){
- let s=0,w=0,L=[];
- R.forEach(r=>{
-  const v=parseFloat($("in_"+r[1]).value),b=$("b_"+r[1]);
-  if(isNaN(v)){b.style.width="0";return}
-  const c=cl(r[1]==="pcr"?(v-1)/r[6]:v/r[6]*r[5],-1,1);
-  s+=c*r[4];w+=r[4];L.push([r[2],c*r[4],c]);
-  b.style.background=c>=0?"var(--bull)":"var(--bear)";
-  b.style.left=c>=0?"50%":(50+c*50)+"%";b.style.width=Math.abs(c)*50+"%";
- });
- const sc=$("sc"),vd=$("vd"),mf=$("mf"),dr=$("dr"),gd=$("gd");
- if(!w){sc.textContent="–";vd.textContent="Enter a few values";$("cv").textContent="";mf.style.width="0";dr.innerHTML="";gd.textContent="";return}
- const x=s/w*100;
- sc.textContent=(x>0?"+":"")+Math.round(x);
- sc.className="big "+(x>=10?"up":x<=-10?"dn":"");
- let t,g;
- if(x>=60){t="Strong bullish";g="Favour long setups on dips. A big gap-up can fade, so avoid chasing the open."}
- else if(x>=25){t="Bullish";g="Lean long. Wait for the first 15 minutes and buy pullbacks above key support."}
- else if(x>=10){t="Mildly bullish";g="Small edge only. Keep size normal and respect your stops."}
- else if(x>-10){t="No clear edge";g="Mixed signals. Trade the range, reduce size, or sit out the first 30 minutes."}
- else if(x>-25){t="Mildly bearish";g="Small downside edge. Be selective with longs."}
- else if(x>-60){t="Bearish";g="Lean short or stay light. Sell rallies into resistance."}
- else{t="Strong bearish";g="Expect pressure. Avoid catching falling knives and keep stops tight."}
- vd.textContent=t;gd.textContent=g;
- const cov=Math.round(w/TW*100);
- $("cv").textContent="Based on "+L.length+" of "+R.length+" inputs ("+cov+"% of weight)"+(cov<40?". Add more inputs for a reliable read.":"");
- mf.style.background=x>=0?"var(--bull)":"var(--bear)";
- mf.style.left=x>=0?"50%":(50+x/2)+"%";mf.style.width=Math.abs(x)/2+"%";
- L.sort((a,b)=>Math.abs(b[1])-Math.abs(a[1]));
- dr.innerHTML=L.slice(0,3).map(d=>'<li><span>'+d[0]+'</span><b class="'+(d[1]>=0?"up":"dn")+'">'+(d[1]>=0?"Supports bulls":"Supports bears")+'</b></li>').join("");
-}
-R.forEach(r=>$("in_"+r[1]).addEventListener("input",calc));
-
-function gap(){
- const g=num("gp"),p=num("pc");
- if(g===null||p===null||!p){$("g1").textContent=$("g2").textContent="–";return null}
- const d=g-p,pc=d/p*100;
- $("g1").textContent=(d>0?"+":"")+fmt(d);$("g2").textContent=(pc>0?"+":"")+fmt(pc);
- return pc;
-}
-["gp","pc"].forEach(i=>$(i).addEventListener("input",gap));
-$("ug").onclick=()=>{const p=gap();if(p!==null){$("in_gift").value=p.toFixed(2);calc()}};
-
-function vix(){
- const v=num("vx"),o=$("vo");
- if(v===null){o.textContent="Enter VIX to see the regime.";return}
- let m;
- if(v<13)m="Low. Moves may be small and complacency is high. Watch for sudden spikes.";
- else if(v<18)m="Normal. Regular size and stops are fine.";
- else if(v<24)m="Elevated. Consider cutting size and giving stops more room.";
- else m="High. Expect wide swings. Trade much smaller or stand aside.";
- o.textContent="";const b=document.createElement("b");b.textContent=fmt(v)+": ";o.append(b,m);
-}
-$("vx").addEventListener("input",vix);
-
-function lv(){
- const h=num("ph"),l=num("pl"),c=num("pcl"),o=$("lv");
- if(h===null||l===null||c===null){o.textContent="Enter yesterday’s high, low and close.";return}
- const p=(h+l+c)/3,bc=(h+l)/2,tc=2*p-bc,w=Math.abs(tc-bc)/p*100;
- const rows=[["R2",p+(h-l)],["R1",2*p-l],["Pivot",p],["S1",2*p-h],["S2",p-(h-l)],["CPR top",Math.max(tc,bc)],["CPR bottom",Math.min(tc,bc)]];
- o.innerHTML=rows.map(r=>"<div><span>"+r[0]+"</span><b>"+fmt(r[1])+"</b></div>").join("")+"<div><span>CPR width</span><b>"+fmt(w)+"%</b></div><div style='display:block;color:var(--mute);font-size:12.5px;padding-top:6px'>"+(w<0.25?"A narrow CPR often hints at a trending day.":"A wider CPR often means a range-bound day.")+"</div>";
-}
-["ph","pl","pcl"].forEach(i=>$(i).addEventListener("input",lv));
-
-function ps(){
- const cap=num("cap"),rk=num("rk"),en=num("en"),sl=num("sl"),tg=num("tg"),o=$("ps");
- if(cap===null||rk===null||en===null||sl===null||en===sl){o.textContent="Fill capital, entry and stop-loss.";return}
- const risk=cap*rk/100,per=Math.abs(en-sl),q=Math.floor(risk/per);
- let h="<div><span>Max loss allowed</span><b>₹"+fmt(risk,0)+"</b></div><div><span>Quantity</span><b>"+q+"</b></div><div><span>Position value</span><b>₹"+fmt(q*en,0)+"</b></div><div><span>Loss if stopped</span><b class='dn'>₹"+fmt(q*per,0)+"</b></div>";
- if(tg!==null){const rw=Math.abs(tg-en),ok=(tg-en)*(en-sl)>0;
-  h+=ok?"<div><span>Reward if target hits</span><b class='up'>₹"+fmt(q*rw,0)+"</b></div><div><span>Reward to risk</span><b>"+fmt(rw/per)+" : 1</b></div>":"<div style='color:var(--bear)'>Target and stop-loss are on the same side of entry.</div>";}
- o.innerHTML=h;
-}
-["cap","rk","en","sl","tg"].forEach(i=>$(i).addEventListener("input",ps));
-
-const C=["Checked GIFT Nifty and last US close","Checked Asian markets","Noted FII/DII flow and USD/INR","Noted India VIX and its regime","No major event clash (RBI, Fed, data, results)","Marked pivot, CPR and previous high/low","Fixed stop-loss and max loss for the day","Not trading just to recover a past loss"];
-const day=new Date().toDateString();let st={};
-try{const j=JSON.parse(localStorage.getItem("pm_ck")||"{}");if(j.d===day)st=j.s||{}}catch(e){}
-$("ck").innerHTML=C.map((t,i)=>'<label class="chk"><input type="checkbox" data-i="'+i+'"'+(st[i]?" checked":"")+"><span>"+t+"</span></label>").join("");
-$("ck").addEventListener("change",e=>{
- st[e.target.dataset.i]=e.target.checked;
- try{localStorage.setItem("pm_ck",JSON.stringify({d:day,s:st}))}catch(x){}
-});
-
-$("rs").onclick=()=>{
- document.querySelectorAll("input[type=number]").forEach(i=>{i.value=i.id==="rk"?"1":""});
- document.querySelectorAll("#ck input").forEach(i=>i.checked=false);st={};
- try{localStorage.removeItem("pm_ck");localStorage.removeItem("pm_keep")}catch(e){}$("sv").textContent="";
- calc();gap();vix();lv();ps();
+"use strict";
+const LIVE_URL = "https://market-data.mastermanoj10.workers.dev";
+const $ = id => document.getElementById(id);
+const cl = (x, a, b) => Math.max(a, Math.min(b, x));
+const num = id => { const el = $(id); if (!el) return null; const v = parseFloat(el.value); return Number.isFinite(v) ? v : null; };
+const fmt = (x, d = 2) => (x === null || x === undefined || !Number.isFinite(x)) ? "–" : x.toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtK = x => {
+  if (x === null || x === undefined || !Number.isFinite(x)) return "–";
+  const a = Math.abs(x), s = x < 0 ? "−" : "";
+  if (a >= 1e7) return s + (a / 1e7).toFixed(2) + "Cr";
+  if (a >= 1e5) return s + (a / 1e5).toFixed(2) + "L";
+  if (a >= 1e3) return s + (a / 1e3).toFixed(1) + "k";
+  return s + Math.round(a);
 };
-const KEEP=["fii","dii","pcr"];
-function saveKeep(id){try{const o=JSON.parse(localStorage.getItem("pm_keep")||"{}"),el=$("in_"+id);if(el.value==="")delete o[id];else o[id]={v:el.value,t:Date.now()};localStorage.setItem("pm_keep",JSON.stringify(o))}catch(e){}}
-KEEP.forEach(k=>$("in_"+k).addEventListener("input",()=>saveKeep(k)));
-try{const o=JSON.parse(localStorage.getItem("pm_keep")||"{}"),n=[];
- KEEP.forEach(k=>{const x=o[k];if(x&&Date.now()-x.t<4*864e5){$("in_"+k).value=x.v;n.push(k.toUpperCase()+" (saved "+new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})+")")}});
- if(n.length)$("sv").textContent="Restored on this device: "+n.join(", ")+". Replace them if they are out of date."}catch(e){}
-calc();
-const LIVE_URL="https://market-data.mastermanoj10.workers.dev";
-function getData(){const j=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}),f=()=>j("data.json?t="+Date.now());return LIVE_URL?j(LIVE_URL).catch(f):f()}
-function loadData(){
- $("fr").textContent="Loading data…";
- getData().then(d=>{
-  Object.keys(d.values||{}).forEach(k=>{const el=$("in_"+k);if(el&&d.values[k]!==null)el.value=d.values[k]});
-  if(d.nifty_close)$("pc").value=d.nifty_close;
-  if(d.vix_level)$("vx").value=d.vix_level;
-  let m="Auto-filled ("+(d.live?"live fetch":"saved snapshot")+"), data time "+d.updated+". Still to enter by hand: GIFT Nifty and FII/DII (PCR comes from the option chain card).";
-  if(d.missing&&d.missing.length)m+=" Could not fetch: "+d.missing.join(", ")+".";
-  $("fr").textContent=m;calc();gap();vix();
- }).catch(()=>{$("fr").textContent="No auto data yet. Enter values by hand."});
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let toastTimer;
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
 }
-$("rf").addEventListener("click",loadData);
+
+/* ==================== THEME ==================== */
+(function initTheme() {
+  const saved = localStorage.getItem("fb_theme");
+  if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+  $("th").onclick = () => {
+    const cur = document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme:dark)").matches ? "dark" : "light");
+    const next = cur === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem("fb_theme", next); } catch (e) {}
+    if (DATA && DATA.technicals) renderTechCharts();
+    if (OC && OC_ANALYSIS) renderOCCharts();
+  };
+})();
+
+/* ==================== TABS ==================== */
+function showTab(name) {
+  document.querySelectorAll(".tab").forEach(b => {
+    const on = b.dataset.tab === name;
+    b.classList.toggle("active", on);
+    b.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + name));
+  if (name === "ch") renderTechCharts();
+  if (name === "oc" && OC_ANALYSIS) renderOCCharts();
+}
+document.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+document.querySelectorAll("[data-goto]").forEach(b => b.addEventListener("click", () => { showTab(b.dataset.goto); window.scrollTo({ top: 0, behavior: "smooth" }); }));
+
+/* ==================== STATE ==================== */
+let DATA = null;
+let OC = null;
+let OC_SOURCE = "";
+let OC_ANALYSIS = null;
+let MANUAL_OC = false;
+let ACTIVE_TF = "daily";
+let SHOW_CANDLES = true;
+let SHOW_LEVELS = true;
+let SHOW_E200 = false;
+let OC_WIN = 10;
+let OI_MODE = "oi";
+let PS_MODE = "lot";
+let MANUAL_TECH = null;
+let LAST_COMPOSITE = null;
+
+/* ==================== MACRO INPUT DEFINITIONS ==================== */
+const R = [
+  ["Opening cues", "gift", "GIFT Nifty vs Nifty close", "%", 20, 1, 0.8, "Use the gap calculator"],
+  ["Global markets", "spx", "S&P 500 (last close)", "%", 8, 1, 1],
+  ["Global markets", "ndq", "Nasdaq (last close)", "%", 8, 1, 1.5, "Matters most for IT stocks"],
+  ["Global markets", "asia", "Asian markets, average", "%", 8, 1, 1, "Nikkei, Hang Seng, KOSPI"],
+  ["Currency & rates", "inr", "USD/INR change", "%", 6, -1, 0.4, "Rupee weakening is negative"],
+  ["Currency & rates", "dxy", "Dollar Index change", "%", 6, -1, 0.5],
+  ["Currency & rates", "y10", "US 10-year yield change", "bps", 6, -1, 8, "Rising yields pressure equities"],
+  ["Fear & flows", "vix", "India VIX change", "%", 10, -1, 5, "Rising VIX means rising fear"],
+  ["Fear & flows", "fii", "FII net buy/sell, prev day", "₹ cr", 14, 1, 3000, "Negative if net selling"],
+  ["Fear & flows", "dii", "DII net buy/sell, prev day", "₹ cr", 4, 1, 3000],
+  ["Fear & flows", "pcr", "Nifty PCR (OI)", "ratio", 6, 1, 0.3, "Above 1 leans bullish"],
+  ["Commodities", "oil", "Crude oil change", "%", 8, -1, 2, "Higher crude hurts India"],
+  ["Commodities", "gold", "Gold change", "%", 2, -1, 1.5, "Sharp rise can signal risk-off"],
+];
+const TW = R.reduce((a, r) => a + r[4], 0);
+{
+  let html = "", last = "";
+  R.forEach(r => {
+    if (r[0] !== last) { html += (last ? "</div>" : "") + '<div class="sec"><div class="grp">' + r[0] + "</div>"; last = r[0]; }
+    html += '<div class="row"><div>' + r[2] + (r[7] ? "<small>" + r[7] + "</small>" : "") +
+      '</div><div class="inp"><input type="number" step="any" inputmode="decimal" id="in_' + r[1] + '" aria-label="' + r[2] +
+      '"><span class="u">' + r[3] + '</span></div><div class="mb"><i id="b_' + r[1] + '"></i></div></div>';
+  });
+  $("rows").innerHTML = html + "</div>";
+}
+
+/* ==================== BLACK-SCHOLES GREEKS ENGINE ==================== */
+const SQRT2PI = Math.sqrt(2 * Math.PI);
+function normPDF(x) { return Math.exp(-0.5 * x * x) / SQRT2PI; }
+function normCDF(x) {
+  const ax = Math.abs(x);
+  const t = 1 / (1 + 0.2316419 * ax);
+  const d = 0.3989422804014327 * Math.exp(-0.5 * ax * ax);
+  const p = d * t * (0.319381530 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+  return x >= 0 ? 1 - p : p;
+}
+function bsGreeks(S, K, T, r, ivPct, type) {
+  if (!S || !K || !T || T <= 0 || !ivPct || ivPct <= 0) return null;
+  const sig = ivPct / 100;
+  const sqrtT = Math.sqrt(T);
+  const d1 = (Math.log(S / K) + (r + 0.5 * sig * sig) * T) / (sig * sqrtT);
+  const d2 = d1 - sig * sqrtT;
+  const pdf = normPDF(d1);
+  const nd1 = normCDF(d1), nd2 = normCDF(d2);
+  const nmd1 = 1 - nd1, nmd2 = 1 - nd2;
+  const disc = Math.exp(-r * T);
+  const gamma = pdf / (S * sig * sqrtT);
+  const vega = S * pdf * sqrtT / 100; // per +1% IV point
+  if (type === "CE") {
+    const delta = nd1;
+    const theta = (-(S * pdf * sig) / (2 * sqrtT) - r * K * disc * nd2) / 365;
+    const theo = S * nd1 - K * disc * nd2;
+    return { delta, gamma, theta, vega, theo };
+  } else {
+    const delta = nd1 - 1;
+    const theta = (-(S * pdf * sig) / (2 * sqrtT) + r * K * disc * nmd2) / 365;
+    const theo = K * disc * nmd2 - S * nmd1;
+    return { delta, gamma, theta, vega, theo };
+  }
+}
+
+function parseExpiryToIST(expStr) {
+  if (!expStr) return null;
+  const s = String(expStr).trim();
+  const M = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+  let m = s.match(/^(\d{1,2})[-\s/]([A-Za-z]{3,})[-\s/](\d{4})$/);
+  if (m) {
+    const mon = M[m[2].slice(0, 3).toLowerCase()];
+    if (mon !== undefined) {
+      // 15:30 IST = 10:00 UTC
+      return Date.UTC(+m[3], mon, +m[1], 10, 0, 0);
+    }
+  }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return Date.UTC(+m[1], +m[2] - 1, +m[3], 10, 0, 0);
+  return null;
+}
+
+function computeDTE(expStr, refIso) {
+  const expMs = parseExpiryToIST(expStr);
+  if (!expMs) return 3;
+  const refMs = refIso ? Date.parse(refIso) : Date.now();
+  const base = Number.isFinite(refMs) ? refMs : Date.now();
+  const diffDays = (expMs - base) / 86400000;
+  return Math.max(0.08, Math.round(diffDays * 100) / 100);
+}
+
+/* ==================== OPTION CHAIN PARSING & ANALYSIS ==================== */
+const ocNum = v => { v = String(v ?? "").replace(/[",\s]/g, ""); return v === "" || v === "-" ? 0 : (+v || 0); };
+function csvSplit(l) { const o = []; let c = "", q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === "," && !q) { o.push(c); c = ""; } else c += ch; } o.push(c); return o; }
+function parseOC(t) {
+  const rows = t.trim().split(/\r?\n/).map(csvSplit);
+  const h = rows.findIndex(r => r.some(c => c.trim().toUpperCase() === "STRIKE"));
+  if (h < 0) throw new Error("No STRIKE column found. Is this an NSE option chain CSV?");
+  const H = rows[h].map(c => c.trim().toUpperCase());
+  const s = H.indexOf("STRIKE");
+  const ce = n => { const idx = H.indexOf(n); return idx >= 0 && idx < s ? idx : -1; };
+  const pe = n => H.indexOf(n, s + 1);
+  const g = (r, i) => i >= 0 ? ocNum(r[i]) : 0;
+  const out = rows.slice(h + 1).filter(r => ocNum(r[s]) > 0).map(r => ({
+    strike: ocNum(r[s]),
+    ceOI: Math.round(g(r, ce("OI"))), ceChg: Math.round(g(r, ce("CHNG IN OI"))),
+    ceVol: Math.round(g(r, ce("VOLUME"))), ceLTP: g(r, ce("LTP")),
+    ceChgLTP: g(r, ce("CHNG")), ceIV: g(r, ce("IV")),
+    ceBid: g(r, ce("BID")), ceAsk: g(r, ce("ASK")),
+    peOI: Math.round(g(r, pe("OI"))), peChg: Math.round(g(r, pe("CHNG IN OI"))),
+    peVol: Math.round(g(r, pe("VOLUME"))), peLTP: g(r, pe("LTP")),
+    peChgLTP: g(r, pe("CHNG")), peIV: g(r, pe("IV")),
+    peBid: g(r, pe("BID")), peAsk: g(r, pe("ASK")),
+  }));
+  if (!out.length) throw new Error("No strikes found in that file.");
+  out.sort((a, b) => a.strike - b.strike);
+  return out;
+}
+
+function buildupTag(chgLTP, chgOI) {
+  if (!chgLTP && !chgOI) return null;
+  if (chgLTP > 0 && chgOI > 0) return { code: "LB", label: "Long buildup", cls: "bu-lb" };
+  if (chgLTP < 0 && chgOI > 0) return { code: "SB", label: "Short buildup", cls: "bu-sb" };
+  if (chgLTP > 0 && chgOI < 0) return { code: "SC", label: "Short covering", cls: "bu-sc" };
+  if (chgLTP < 0 && chgOI < 0) return { code: "LU", label: "Long unwinding", cls: "bu-lu" };
+  return null;
+}
+
+function analyseOC(ch, spot, dte, rPct, lotSize) {
+  const sum = k => ch.reduce((a, r) => a + (r[k] || 0), 0);
+  const top = k => ch.reduce((a, r) => (r[k] || 0) > (a[k] || 0) ? r : a, ch[0]);
+  const T = Math.max(dte || 1, 0.05) / 365;
+  const r = (Number.isFinite(rPct) ? rPct : 6.5) / 100;
+  const vixFallback = num("vx") || 13.5;
+
+  let mp = null, least = Infinity;
+  ch.forEach(({ strike: S }) => {
+    const p = ch.reduce((a, row) => a + (row.ceOI || 0) * Math.max(0, S - row.strike) + (row.peOI || 0) * Math.max(0, row.strike - S), 0);
+    if (p < least) { least = p; mp = S; }
+  });
+
+  const atmRow = ch.reduce((a, row) => Math.abs(row.strike - spot) < Math.abs(a.strike - spot) ? row : a, ch[0]);
+  const atmIVCandidates = [atmRow.ceIV, atmRow.peIV].filter(v => v > 0);
+  const atmIV = atmIVCandidates.length ? atmIVCandidates.reduce((a, b) => a + b, 0) / atmIVCandidates.length : vixFallback;
+
+  let fallbackCount = 0;
+  let netGEXCr = 0;
+  const hasVol = sum("ceVol") > 0 || sum("peVol") > 0;
+  const hasChgLTP = ch.some(row => (row.ceChgLTP || 0) !== 0 || (row.peChgLTP || 0) !== 0);
+
+  const enriched = ch.map(row => {
+    let ceIVUsed = row.ceIV > 0 ? row.ceIV : 0;
+    let peIVUsed = row.peIV > 0 ? row.peIV : 0;
+    let ceEst = false, peEst = false;
+    if (!ceIVUsed) { ceIVUsed = peIVUsed || atmIV; ceEst = true; fallbackCount++; }
+    if (!peIVUsed) { peIVUsed = ceIVUsed || atmIV; peEst = true; fallbackCount++; }
+    const ceG = bsGreeks(spot, row.strike, T, r, ceIVUsed, "CE");
+    const peG = bsGreeks(spot, row.strike, T, r, peIVUsed, "PE");
+    // Standard simplified dealer GEX (₹ Cr per 1% spot move): (CE_OI * CE_gamma - PE_OI * PE_gamma) * S^2 * 0.01 * lotSize / 1e7
+    const ceGex = ceG ? ((row.ceOI || 0) * ceG.gamma * spot * spot * 0.01 * lotSize) / 1e7 : 0;
+    const peGex = peG ? -((row.peOI || 0) * peG.gamma * spot * spot * 0.01 * lotSize) / 1e7 : 0;
+    const netGex = ceGex + peGex;
+    netGEXCr += netGex;
+    return {
+      ...row,
+      ceIVUsed, peIVUsed, ceEst, peEst,
+      ceG, peG, ceGex, peGex, netGex,
+      ceBu: hasChgLTP ? buildupTag(row.ceChgLTP, row.ceChg) : null,
+      peBu: hasChgLTP ? buildupTag(row.peChgLTP, row.peChg) : null,
+    };
+  });
+
+  // Approximate zero-gamma / GEX flip strike near spot
+  let gexFlip = null;
+  const near = enriched.filter(x => Math.abs(x.strike - spot) <= spot * 0.05);
+  let bestDist = Infinity;
+  for (let i = 1; i < near.length; i++) {
+    const a = near[i - 1], b = near[i];
+    if ((a.netGex <= 0 && b.netGex >= 0) || (a.netGex >= 0 && b.netGex <= 0)) {
+      const denom = Math.abs(b.netGex - a.netGex);
+      const flip = denom ? a.strike + (Math.abs(a.netGex) / denom) * (b.strike - a.strike) : a.strike;
+      if (Math.abs(flip - spot) < bestDist) { bestDist = Math.abs(flip - spot); gexFlip = Math.round(flip); }
+    }
+  }
+
+  // 25-delta-style IV skew: nearest OTM Put ~Δ -0.25 minus nearest OTM Call ~Δ +0.25
+  const otmPuts = enriched.filter(x => x.strike < spot && x.peG && !x.peEst);
+  const otmCalls = enriched.filter(x => x.strike > spot && x.ceG && !x.ceEst);
+  const p25 = otmPuts.length ? otmPuts.reduce((a, b) => Math.abs(b.peG.delta + 0.25) < Math.abs(a.peG.delta + 0.25) ? b : a) : null;
+  const c25 = otmCalls.length ? otmCalls.reduce((a, b) => Math.abs(b.ceG.delta - 0.25) < Math.abs(a.ceG.delta - 0.25) ? b : a) : null;
+  const ivSkew = (p25 && c25) ? p25.peIVUsed - c25.ceIVUsed : null;
+
+  const ceOI = sum("ceOI"), peOI = sum("peOI");
+  const ceChg = sum("ceChg"), peChg = sum("peChg");
+  const ceVol = sum("ceVol"), peVol = sum("peVol");
+  const pcr = ceOI ? peOI / ceOI : null;
+  const pcrChg = (ceChg > 0 && peChg > 0) ? peChg / ceChg : (ceChg < 0 && peChg > 0 ? 2.5 : (ceChg > 0 && peChg < 0 ? 0.2 : null));
+  const pcrVol = (hasVol && ceVol > 0) ? peVol / ceVol : null;
+
+  const atmEn = enriched.find(x => x.strike === atmRow.strike) || enriched[0];
+  const straddle = (atmRow.ceLTP || 0) + (atmRow.peLTP || 0);
+  const em1sd = spot * (atmIV / 100) * Math.sqrt(T);
+
+  // Near-ATM buildup balance (within ±3% of spot)
+  const band = enriched.filter(x => Math.abs(x.strike - spot) <= spot * 0.03);
+  const nearCeChg = band.reduce((a, x) => a + (x.ceChg || 0), 0);
+  const nearPeChg = band.reduce((a, x) => a + (x.peChg || 0), 0);
+
+  return {
+    rows: enriched,
+    spot, dte, rPct, lotSize,
+    ceOI, peOI, ceChg, peChg, ceVol, peVol, hasVol, hasChgLTP,
+    pcr, pcrChg, pcrVol,
+    nearCeChg, nearPeChg,
+    res: top("ceOI").strike,
+    sup: top("peOI").strike,
+    cw: top("ceChg").strike,
+    pw: top("peChg").strike,
+    mp,
+    atm: atmEn,
+    atmIV,
+    straddle,
+    lo: spot - straddle,
+    hi: spot + straddle,
+    em1sd,
+    ivSkew, p25, c25,
+    netGEXCr,
+    gexFlip,
+    fallbackCount,
+    vixDiff: num("vx") !== null ? atmIV - num("vx") : null,
+  };
+}
+
+/* ==================== TECHNICALS ACCESS (auto or manual override) ==================== */
+function getEffectiveTech() {
+  const autoD = DATA?.technicals?.daily || null;
+  const autoH = DATA?.technicals?.intraday || null;
+  const bn = DATA?.technicals?.banknifty || null;
+  if (MANUAL_TECH) {
+    const m = MANUAL_TECH;
+    const price = m.price ?? autoD?.close ?? num("ocp") ?? num("pc");
+    const e9 = m.e9, e20 = m.e20, e50 = m.e50, e200 = m.e200;
+    let checks = [];
+    if (price && e9) checks.push(price > e9);
+    if (e9 && e20) checks.push(e9 > e20);
+    if (e20 && e50) checks.push(e20 > e50);
+    if (e50 && e200) checks.push(e50 > e200);
+    const pts = checks.filter(Boolean).length;
+    const align = !checks.length ? "Mixed" : pts === checks.length ? "Strong Bullish" : pts === 0 ? "Strong Bearish" : pts >= checks.length - 1 && (!e20 || price >= e20) ? "Bullish" : pts <= 1 && (!e20 || price <= e20) ? "Bearish" : "Mixed";
+    return {
+      isManual: true,
+      daily: {
+        as_of: "Manual override",
+        close: price,
+        chg_pct: autoD?.chg_pct ?? null,
+        ema: { "9": e9, "20": e20, "50": e50, "200": e200 },
+        ema_align: align,
+        rsi14: m.rsi,
+        macd: m.macd ? { bias: m.macd, cross: "none", line: null, signal: null, hist: null } : null,
+        adx: m.adx !== null ? { adx: m.adx, plus_di: null, minus_di: null } : null,
+        atr14: autoD?.atr14 ?? null,
+        atr_pct: autoD?.atr_pct ?? null,
+        supertrend: m.st ? { dir: m.st, level: null } : null,
+        volume: m.rvol !== null ? { rvol: m.rvol, source: "Manual", obv_trend: "flat" } : null,
+        bollinger: autoD?.bollinger ?? null,
+      },
+      intraday: autoH,
+      banknifty: bn,
+    };
+  }
+  return autoD ? { isManual: false, daily: autoD, intraday: autoH, banknifty: bn } : null;
+}
+
+/* ==================== 3-PILLAR SCORING ENGINE ==================== */
+function getWeights() {
+  const wm = Math.max(0, num("wt-m") ?? 35);
+  const wt = Math.max(0, num("wt-t") ?? 35);
+  const wo = Math.max(0, num("wt-o") ?? 30);
+  return { wm, wt, wo };
+}
+
+function scoreMacro() {
+  let s = 0, w = 0, drivers = [];
+  R.forEach(r => {
+    const el = $("in_" + r[1]), b = $("b_" + r[1]);
+    const v = parseFloat(el.value);
+    if (!Number.isFinite(v)) { b.style.width = "0"; return; }
+    const c = cl(r[1] === "pcr" ? (v - 1) / r[6] : (v / r[6]) * r[5], -1, 1);
+    s += c * r[4]; w += r[4];
+    drivers.push({ pillar: "Macro", name: r[2], impact: c * r[4], c });
+    b.style.background = c >= 0 ? "var(--bull)" : "var(--bear)";
+    b.style.left = c >= 0 ? "50%" : (50 + c * 50) + "%";
+    b.style.width = Math.abs(c) * 50 + "%";
+  });
+  return { score: w ? (s / w) * 100 : null, count: drivers.length, cov: Math.round((w / TW) * 100), drivers };
+}
+
+function scoreTechnicals() {
+  const eff = getEffectiveTech();
+  if (!eff || !eff.daily) return { score: null, count: 0, cov: 0, drivers: [] };
+  const d = eff.daily, h = eff.intraday, bn = eff.banknifty;
+  const price = d.close;
+  let s = 0, w = 0, drivers = [];
+  const add = (name, c, wt) => {
+    if (c === null || !Number.isFinite(c)) return;
+    const cc = cl(c, -1, 1);
+    s += cc * wt; w += wt;
+    drivers.push({ pillar: "Tech", name, impact: cc * wt, c: cc });
+  };
+
+  // EMA Alignment (weight 28)
+  if (price && d.ema) {
+    let checks = 0, ok = 0;
+    if (d.ema["9"]) { checks++; if (price > d.ema["9"]) ok++; }
+    if (d.ema["20"]) { checks++; if (price > d.ema["20"]) ok++; }
+    if (d.ema["50"]) { checks++; if (price > d.ema["50"]) ok++; }
+    if (d.ema["200"]) { checks++; if (price > d.ema["200"]) ok++; }
+    if (d.ema["9"] && d.ema["20"]) { checks++; if (d.ema["9"] > d.ema["20"]) ok++; }
+    if (d.ema["20"] && d.ema["50"]) { checks++; if (d.ema["20"] > d.ema["50"]) ok++; }
+    if (checks) add("EMA Stack (" + d.ema_align + ")", (ok / checks) * 2 - 1, 28);
+  }
+  // RSI Daily (weight 16) — momentum bias around 50, slightly mean-reverting past 78/22
+  if (d.rsi14 !== null && d.rsi14 !== undefined) {
+    let rc = (d.rsi14 - 50) / 20;
+    if (d.rsi14 > 78) rc = 0.35; // overbought caution
+    if (d.rsi14 < 22) rc = -0.35; // oversold bounce risk
+    add("Daily RSI (" + d.rsi14 + ")", rc, 16);
+  }
+  // MACD (weight 12)
+  if (d.macd) {
+    const mc = d.macd.cross === "bullish_cross" ? 1 : d.macd.cross === "bearish_cross" ? -1 : d.macd.bias === "bull" ? 0.6 : -0.6;
+    add("MACD (12,26,9)", mc, 12);
+  }
+  // ADX + DI (weight 14)
+  if (d.adx) {
+    if (d.adx.plus_di !== null && d.adx.minus_di !== null) {
+      const dir = (d.adx.plus_di - d.adx.minus_di) / 18;
+      const strength = d.adx.adx >= 25 ? 1 : d.adx.adx >= 18 ? 0.65 : 0.25;
+      add("ADX " + d.adx.adx + " (+DI/-DI)", dir * strength, 14);
+    }
+  }
+  // Supertrend (weight 12)
+  if (d.supertrend) {
+    add("Supertrend (10,3)", d.supertrend.dir === "bull" ? 0.9 : -0.9, 12);
+  }
+  // Volume confirmation (weight 8) — direction signed by price change
+  if (d.volume && d.volume.rvol !== null && d.chg_pct !== null) {
+    const dir = d.chg_pct >= 0 ? 1 : -1;
+    const conv = d.volume.rvol >= 1.3 ? 1 : d.volume.rvol >= 0.9 ? 0.45 : 0.1;
+    add("Volume RVOL " + d.volume.rvol + "x", dir * conv, 8);
+  }
+  // 1H RSI + EMA confirmation (weight 10)
+  if (h && h.rsi14 !== null && h.close && h.ema?.["20"]) {
+    const hc = 0.5 * ((h.rsi14 - 50) / 20) + 0.5 * (h.close > h.ema["20"] ? 0.8 : -0.8);
+    add("1H Momentum (RSI " + h.rsi14 + ")", hc, 10);
+  }
+  // BankNifty confirmation (weight 8)
+  if (bn && bn.close && bn.ema?.["20"]) {
+    add("BankNifty vs EMA20", bn.close > bn.ema["20"] ? 0.7 : -0.7, 8);
+  }
+  return { score: w ? (s / w) * 100 : null, count: drivers.length, cov: Math.min(100, Math.round(w)), drivers };
+}
+
+function scoreOptions() {
+  const a = OC_ANALYSIS;
+  if (!a) return { score: null, count: 0, cov: 0, drivers: [] };
+  let s = 0, w = 0, drivers = [];
+  const add = (name, c, wt) => {
+    if (c === null || !Number.isFinite(c)) return;
+    const cc = cl(c, -1, 1);
+    s += cc * wt; w += wt;
+    drivers.push({ pillar: "Options", name, impact: cc * wt, c: cc });
+  };
+  if (a.pcr !== null) add("OI PCR (" + fmt(a.pcr) + ")", (a.pcr - 1) / 0.35, 24);
+  if (a.pcrChg !== null) add("Chg-OI PCR (" + fmt(a.pcrChg) + ")", (a.pcrChg - 1) / 0.45, 22);
+  if (a.pcrVol !== null) add("Volume PCR (" + fmt(a.pcrVol) + ")", (a.pcrVol - 1) / 0.35, 16);
+  // Spot vs Put/Call Wall corridor
+  if (a.res > a.sup) {
+    const pos = ((a.spot - a.sup) / (a.res - a.sup)) * 2 - 1;
+    // Breaking above call wall = breakout bullish; below put wall = breakdown bearish
+    const wallScore = a.spot > a.res ? 0.9 : a.spot < a.sup ? -0.9 : pos * 0.45;
+    add("Spot vs Walls (" + a.sup + "–" + a.res + ")", wallScore, 14);
+  }
+  // IV Skew: high put IV minus call IV = fear/hedging demand (bearish leaning)
+  if (a.ivSkew !== null) add("IV Skew (" + (a.ivSkew > 0 ? "+" : "") + fmt(a.ivSkew, 1) + "%)", -(a.ivSkew - 1.5) / 4.0, 12);
+  // Spot vs Max Pain (mild pull/momentum read)
+  if (a.mp) {
+    const distPct = (a.spot - a.mp) / a.spot * 100;
+    add("Spot vs Max Pain (" + a.mp + ")", distPct / 1.2, 6);
+  }
+  return { score: w ? (s / w) * 100 : null, count: drivers.length, cov: Math.min(100, Math.round(w)), drivers };
+}
+
+function setMiniMeter(barId, valId, tagId, res) {
+  const b = $(barId), v = $(valId), t = $(tagId);
+  if (res.score === null) {
+    v.textContent = "–"; v.className = "pl-val mute"; b.style.width = "0"; t.textContent = "No data";
+    return;
+  }
+  const x = Math.round(res.score);
+  v.textContent = (x > 0 ? "+" : "") + x;
+  v.className = "pl-val " + (x >= 10 ? "up" : x <= -10 ? "dn" : "");
+  b.style.background = x >= 0 ? "var(--bull)" : "var(--bear)";
+  b.style.left = x >= 0 ? "50%" : (50 + x / 2) + "%";
+  b.style.width = Math.abs(x) / 2 + "%";
+  t.textContent = res.count + " signal" + (res.count === 1 ? "" : "s") + " (" + res.cov + "%)";
+}
+
+function updatePlaybook(compScore, m, t, o) {
+  const pb = $("pb");
+  const eff = getEffectiveTech();
+  const adx = eff?.daily?.adx?.adx ?? null;
+  const vix = num("vx");
+  const gex = OC_ANALYSIS?.netGEXCr ?? null;
+  const dte = OC_ANALYSIS?.dte ?? null;
+  if (compScore === null) { pb.style.display = "none"; return; }
+
+  const dir = compScore >= 20 ? "Bullish" : compScore <= -20 ? "Bearish" : "Neutral";
+  const trending = adx !== null && adx >= 25;
+  const choppy = adx !== null && adx < 18;
+  const highVix = vix !== null && vix >= 20;
+  const lowVix = vix !== null && vix < 13;
+  const negGex = gex !== null && gex < 0;
+  const expirySoon = dte !== null && dte <= 1.5;
+
+  let title = "Strategy style hint: ", body = "";
+  if (expirySoon && negGex) {
+    title += "High Gamma Expiry Caution";
+    body = "Short DTE + negative dealer GEX means violent intraday swings and sharp stop hunts. Prefer defined-risk spreads or smaller size.";
+  } else if (dir !== "Neutral" && (trending || negGex)) {
+    title += dir === "Bullish" ? "Trend-Following Bullish" : "Trend-Following Bearish";
+    body = (highVix ? "High VIX favors debit spreads (" + (dir === "Bullish" ? "Bull Call" : "Bear Put") + ") over naked buying to cap IV crush. " :
+      "Momentum supports " + (dir === "Bullish" ? "long futures / Bull Call Spread / dip-buying" : "short futures / Bear Put Spread / rally-selling") + ". ") +
+      (negGex ? "Negative GEX can accelerate breakouts." : "Respect the main OI wall.");
+  } else if (choppy || (gex !== null && gex > 0 && dir === "Neutral")) {
+    title += "Range-Bound / Mean-Reversion";
+    body = "Low ADX and/or positive dealer GEX favor pinning between Support & Resistance. Consider defined-risk credit strategies (Iron Condor / short spreads) rather than chasing breakouts" + (lowVix ? " — mind low VIX risk-reward." : ".");
+  } else if (dir !== "Neutral") {
+    title += "Selective " + dir + " (Wait for Confirmation)";
+    body = "Directional lean exists, but trend strength or confluence isn’t extreme. Wait for the first 15-min opening range break before scaling in.";
+  } else {
+    title += "Sit Tight / Trade Light";
+    body = "Signals are mixed across macro, technicals and options. Protect capital until price clears CPR / OI walls with volume.";
+  }
+  pb.style.display = "block";
+  pb.innerHTML = "<b>" + esc(title) + "</b>" + esc(body);
+}
+
+function calcAll() {
+  const m = scoreMacro(), t = scoreTechnicals(), o = scoreOptions();
+  const { wm, wt, wo } = getWeights();
+  $("pw-m").textContent = Math.round(wm) + "%";
+  $("pw-t").textContent = Math.round(wt) + "%";
+  $("pw-o").textContent = Math.round(wo) + "%";
+  setMiniMeter("pm-m", "ps-m", "pc-m", m);
+  setMiniMeter("pm-t", "ps-t", "pc-t", t);
+  setMiniMeter("pm-o", "ps-o", "pc-o", o);
+
+  let s = 0, tw = 0, active = [];
+  if (m.score !== null && wm > 0) { s += m.score * wm; tw += wm; active.push({ n: "Macro", s: m.score }); }
+  if (t.score !== null && wt > 0) { s += t.score * wt; tw += wt; active.push({ n: "Tech", s: t.score }); }
+  if (o.score !== null && wo > 0) { s += o.score * wo; tw += wo; active.push({ n: "Options", s: o.score }); }
+
+  const sc = $("sc"), vd = $("vd"), mf = $("mf"), dr = $("dr"), gd = $("gd"), cp = $("conf-pill");
+  if (!tw) {
+    sc.textContent = "–"; sc.className = "big"; vd.textContent = "Enter a few values"; $("cv").textContent = "";
+    mf.style.width = "0"; dr.innerHTML = ""; gd.textContent = ""; cp.innerHTML = ""; $("pb").style.display = "none";
+    LAST_COMPOSITE = null; return;
+  }
+  const x = s / tw;
+  const rx = Math.round(x);
+  LAST_COMPOSITE = { x: rx, m, t, o };
+  sc.textContent = (rx > 0 ? "+" : "") + rx;
+  sc.className = "big " + (rx >= 10 ? "up" : rx <= -10 ? "dn" : "");
+
+  let lbl, guide;
+  if (rx >= 60) { lbl = "Strong bullish"; guide = "High-conviction upside alignment. Avoid chasing large gaps; look for pullbacks to EMA9/20 or CPR."; }
+  else if (rx >= 25) { lbl = "Bullish"; guide = "Lean long after the first 15 minutes if price holds above Pivot / Put writing zone."; }
+  else if (rx >= 10) { lbl = "Mildly bullish"; guide = "Small edge only. Keep normal size and strict stop-loss."; }
+  else if (rx > -10) { lbl = "No clear edge"; guide = "Mixed signals. Trade the range, cut size, or wait for a confirmed breakout."; }
+  else if (rx > -25) { lbl = "Mildly bearish"; guide = "Small downside edge. Be selective with longs and respect resistance walls."; }
+  else if (rx > -60) { lbl = "Bearish"; guide = "Lean short or stay light. Favor selling rallies into resistance / call writing zone."; }
+  else { lbl = "Strong bearish"; guide = "Broad downside pressure. Avoid catching falling knives; keep defined-risk hedges."; }
+  vd.textContent = lbl; gd.textContent = guide;
+
+  // Confluence check across active pillars
+  if (active.length >= 2) {
+    const bullN = active.filter(p => p.s >= 10).length;
+    const bearN = active.filter(p => p.s <= -10).length;
+    if (bullN === active.length) cp.innerHTML = '<span class="pill up">' + bullN + '/' + active.length + ' pillars Bullish</span>';
+    else if (bearN === active.length) cp.innerHTML = '<span class="pill dn">' + bearN + '/' + active.length + ' pillars Bearish</span>';
+    else if (bullN > 0 && bearN > 0) cp.innerHTML = '<span class="pill warn">Divergence — reduce size</span>';
+    else cp.innerHTML = '<span class="pill">Mixed / Neutral</span>';
+  } else cp.innerHTML = '<span class="pill warn">Partial data</span>';
+
+  $("cv").textContent = active.length + " of 3 pillars active · Macro " + m.cov + "% filled";
+  mf.style.background = rx >= 0 ? "var(--bull)" : "var(--bear)";
+  mf.style.left = rx >= 0 ? "50%" : (50 + rx / 2) + "%";
+  mf.style.width = Math.abs(rx) / 2 + "%";
+
+  const allDrivers = [...m.drivers, ...t.drivers, ...o.drivers].sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+  dr.innerHTML = allDrivers.slice(0, 5).map(d =>
+    '<li><span><span class="pill" style="margin-right:5px;font-size:10px">' + d.pillar + '</span>' + esc(d.name) +
+    '</span><b class="' + (d.c >= 0 ? "up" : "dn") + '">' + (d.c >= 0 ? "Bullish" : "Bearish") + '</b></li>'
+  ).join("");
+  updatePlaybook(rx, m, t, o);
+}
+R.forEach(r => $("in_" + r[1]).addEventListener("input", calcAll));
+
+/* ==================== GAP, VIX, PIVOT & CPR ==================== */
+function gap() {
+  const g = num("gp"), p = num("pc");
+  if (g === null || p === null || !p) { $("g1").textContent = $("g2").textContent = "–"; return null; }
+  const d = g - p, pc = (d / p) * 100;
+  $("g1").textContent = (d > 0 ? "+" : "") + fmt(d); $("g1").className = d >= 0 ? "up" : "dn";
+  $("g2").textContent = (pc > 0 ? "+" : "") + fmt(pc) + "%"; $("g2").className = pc >= 0 ? "up" : "dn";
+  return pc;
+}
+["gp", "pc"].forEach(i => $(i).addEventListener("input", gap));
+$("ug").onclick = () => { const p = gap(); if (p !== null) { $("in_gift").value = p.toFixed(2); calcAll(); toast("GIFT Nifty gap added to score"); } };
+$("gp-spot").onclick = () => { if (OC_ANALYSIS?.spot) { $("pc").value = OC_ANALYSIS.spot; gap(); } };
+
+function vix() {
+  const v = num("vx"), o = $("vo");
+  if (v === null) { o.textContent = "Enter VIX to see the regime."; return; }
+  let regime, cls, msg;
+  if (v < 13) { regime = "Low"; cls = "acc"; msg = "Complacency is high. Option premiums are cheap, watch for sudden expansion spikes."; }
+  else if (v < 18) { regime = "Normal"; cls = "up"; msg = "Balanced volatility. Standard lot sizing and stops work well."; }
+  else if (v < 24) { regime = "Elevated"; cls = "warn"; msg = "Wider intraday swings. Cut size and prefer defined-risk spreads."; }
+  else { regime = "High"; cls = "dn"; msg = "Extreme volatility / panic regime. Trade much smaller or stand aside."; }
+  let ivCmp = "";
+  if (OC_ANALYSIS?.atmIV) {
+    const diff = OC_ANALYSIS.atmIV - v;
+    ivCmp = "<div><span>ATM IV vs India VIX</span><b>" + fmt(OC_ANALYSIS.atmIV, 1) + "% (" + (diff >= 0 ? "+" : "") + fmt(diff, 1) + " pts)</b></div>";
+  }
+  o.innerHTML = '<div><span>Regime</span><b class="' + cls + '">' + fmt(v) + " · " + regime + "</b></div>" + ivCmp +
+    '<div class="blk">' + msg + "</div>";
+}
+$("vx").addEventListener("input", () => { vix(); if (OC) renderOC(); });
+
+function getPivotLevels() {
+  const h = num("ph"), l = num("pl"), c = num("pcl");
+  if (h === null || l === null || c === null) return null;
+  const p = (h + l + c) / 3, bc = (h + l) / 2, tc = 2 * p - bc;
+  return {
+    r2: p + (h - l), r1: 2 * p - l, p, s1: 2 * p - h, s2: p - (h - l),
+    cprTop: Math.max(tc, bc), cprBot: Math.min(tc, bc),
+    cprWidthPct: p ? Math.abs(tc - bc) / p * 100 : 0, h, l, c,
+  };
+}
+function lv() {
+  const L = getPivotLevels(), o = $("lv");
+  if (!L) { o.textContent = "Enter yesterday’s high, low and close."; return; }
+  const spot = OC_ANALYSIS?.spot ?? DATA?.nifty_close ?? null;
+  const rows = [["R2", L.r2, "dn"], ["R1", L.r1, "dn"], ["Pivot", L.p, "warn"], ["S1", L.s1, "up"], ["S2", L.s2, "up"], ["CPR Top", L.cprTop, ""], ["CPR Bottom", L.cprBot, ""]];
+  let note = L.cprWidthPct < 0.25 ? "Narrow CPR (<0.25%) — often signals a trending breakout day." : L.cprWidthPct < 0.5 ? "Moderate CPR — balanced open, watch first 15m close vs CPR." : "Wide CPR (>0.50%) — often signals a choppy / range-bound day.";
+  if (spot !== null) {
+    note += " Spot (" + fmt(spot, 0) + ") is " + (spot > L.cprTop ? "above CPR (bullish intraday bias)." : spot < L.cprBot ? "below CPR (bearish intraday bias)." : "inside CPR (wait for breakout).");
+  }
+  o.innerHTML = rows.map(r => '<div><span>' + r[0] + '</span><b class="' + r[2] + '">' + fmt(r[1]) + '</b></div>').join("") +
+    '<div><span>CPR Width</span><b>' + fmt(L.cprWidthPct) + '%</b></div><div class="blk">' + note + '</div>';
+}
+["ph", "pl", "pcl"].forEach(i => $(i).addEventListener("input", () => { lv(); if (ACTIVE_TF) renderTechCharts(); }));
+
+/* ==================== TECHNICAL SNAPSHOT, MATRIX & SVG CHARTS ==================== */
+function renderTechOverview() {
+  const eff = getEffectiveTech();
+  const box = $("ov-tech"), note = $("ov-tech-note"), tbody = $("ind-tbl");
+  if (!eff || !eff.daily) {
+    box.innerHTML = '<div class="tag">No OHLCV technicals loaded yet. Run updated <code>fetch.py</code> or enter manual values in <b>Charts &amp; Tech</b>.</div>';
+    note.textContent = "";
+    tbody.innerHTML = '<tr><td colspan="4" class="c mute">Waiting for technical data. Use Manual Technical Override on the right if needed.</td></tr>';
+    return;
+  }
+  const d = eff.daily, h = eff.intraday, bn = eff.banknifty, p = d.close;
+  const alignCls = d.ema_align.includes("Bull") ? "up" : d.ema_align.includes("Bear") ? "dn" : "warn";
+  const rsiCls = d.rsi14 >= 60 ? "up" : d.rsi14 <= 40 ? "dn" : "";
+  const adxLbl = !d.adx ? "–" : d.adx.adx >= 25 ? "Trending" : d.adx.adx >= 18 ? "Emerging" : "Choppy";
+  const kpi = (lbl, val, sub, cls = "") => '<div class="kpi"><span>' + lbl + '</span><strong class="' + cls + '">' + val + '</strong>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  box.innerHTML =
+    kpi("EMA Stack", d.ema_align, p && d.ema?.["20"] ? fmt(p, 0) + " vs 20EMA " + fmt(d.ema["20"], 0) : "", alignCls) +
+    kpi("RSI (14) Daily", d.rsi14 !== null ? fmt(d.rsi14, 1) : "–", h?.rsi14 !== null && h?.rsi14 !== undefined ? "1H RSI: " + fmt(h.rsi14, 1) : "Wilder smoothed", rsiCls) +
+    kpi("ADX (14)", d.adx ? fmt(d.adx.adx, 1) : "–", d.adx?.plus_di !== null && d.adx ? adxLbl + " · +DI " + d.adx.plus_di + " / -DI " + d.adx.minus_di : adxLbl, d.adx?.adx >= 25 ? "acc" : "") +
+    kpi("MACD (12,26,9)", d.macd ? (d.macd.bias === "bull" ? "Bullish" : "Bearish") : "–", d.macd?.hist !== null && d.macd ? "Hist: " + (d.macd.hist > 0 ? "+" : "") + fmt(d.macd.hist, 1) : "", d.macd?.bias === "bull" ? "up" : "dn") +
+    kpi("ATR (14)", d.atr14 ? fmt(d.atr14, 0) + " pts" : "–", d.atr_pct ? fmt(d.atr_pct) + "% daily range" : "", "") +
+    kpi("Volume RVOL", d.volume?.rvol ? fmt(d.volume.rvol) + "×" : "–", d.volume ? (d.volume.obv_trend !== "flat" ? "OBV " + d.volume.obv_trend : d.volume.source) : "No volume", d.volume?.rvol >= 1.3 ? "acc" : "") +
+    kpi("Supertrend", d.supertrend ? (d.supertrend.dir === "bull" ? "Bullish" : "Bearish") : "–", d.supertrend?.level ? "Level: " + fmt(d.supertrend.level, 0) : "", d.supertrend?.dir === "bull" ? "up" : "dn") +
+    kpi("BankNifty", bn?.close ? fmt(bn.close, 0) : "–", bn?.ema?.["20"] ? (bn.close > bn.ema["20"] ? "Above" : "Below") + " EMA20 · RSI " + fmt(bn.rsi14, 0) : "Not loaded", bn && bn.close > bn.ema?.["20"] ? "up" : bn ? "dn" : "");
+  note.textContent = (eff.isManual ? "Using manual override. " : "As of " + d.as_of + ". ") +
+    (d.vol_source && d.vol_source.includes("proxy") ? "Volume uses " + d.vol_source + " because Yahoo Finance returns 0 volume for ^NSEI." : "");
+  $("ind-asof").textContent = eff.isManual ? "Manual override" : "Daily as of " + d.as_of;
+  $("vol-src-note").textContent = d.vol_source ? "Volume source: " + d.vol_source + (d.volume?.last ? " (last: " + fmtK(d.volume.last) + ", 20D avg: " + fmtK(d.volume.avg20) + ")" : "") : "";
+
+  // Indicator Matrix Table
+  const tr = (name, val, det, sig, cls) => '<tr><td class="l"><b>' + name + '</b></td><td>' + val + '</td><td class="mute">' + det + '</td><td class="c"><span class="pill ' + cls + '">' + sig + '</span></td></tr>';
+  const rows = [];
+  ["9", "20", "50", "200"].forEach(k => {
+    const v = d.ema?.[k];
+    if (v && p) {
+      const dist = ((p - v) / v) * 100;
+      const bull = p >= v;
+      rows.push(tr("EMA " + k, fmt(v), (dist >= 0 ? "+" : "") + fmt(dist) + "% from spot", bull ? "Above" : "Below", bull ? "up" : "dn"));
+    }
+  });
+  if (d.rsi14 !== null && d.rsi14 !== undefined) {
+    const rs = d.rsi14 >= 70 ? ["Overbought", "warn"] : d.rsi14 >= 55 ? ["Bullish", "up"] : d.rsi14 <= 30 ? ["Oversold", "warn"] : d.rsi14 <= 45 ? ["Bearish", "dn"] : ["Neutral", ""];
+    rows.push(tr("RSI (14) Daily", fmt(d.rsi14, 1), d.rsi14_prev ? "Prev: " + fmt(d.rsi14_prev, 1) : "Wilder 14", rs[0], rs[1]));
+  }
+  if (h?.rsi14 !== null && h?.rsi14 !== undefined) {
+    const hs = h.rsi14 >= 60 ? ["Bullish", "up"] : h.rsi14 <= 40 ? ["Bearish", "dn"] : ["Neutral", ""];
+    rows.push(tr("RSI (14) 1H", fmt(h.rsi14, 1), "1H close: " + fmt(h.close, 0), hs[0], hs[1]));
+  }
+  if (d.macd) {
+    rows.push(tr("MACD (12,26,9)", d.macd.line !== null ? fmt(d.macd.line, 1) : d.macd.bias,
+      d.macd.signal !== null ? "Sig " + fmt(d.macd.signal, 1) + " · Hist " + fmt(d.macd.hist, 1) : (d.macd.cross !== "none" ? d.macd.cross : "Bias"),
+      d.macd.cross === "bullish_cross" ? "Bull Cross" : d.macd.cross === "bearish_cross" ? "Bear Cross" : d.macd.bias === "bull" ? "Bullish" : "Bearish",
+      d.macd.bias === "bull" ? "up" : "dn"));
+  }
+  if (d.adx) {
+    rows.push(tr("ADX (14)", fmt(d.adx.adx, 1), d.adx.plus_di !== null ? "+DI " + d.adx.plus_di + " / −DI " + d.adx.minus_di : "",
+      d.adx.adx >= 25 ? "Strong trend" : d.adx.adx >= 18 ? "Building" : "Sideways", d.adx.adx >= 25 ? "acc" : ""));
+  }
+  if (d.atr14) rows.push(tr("ATR (14)", fmt(d.atr14, 1) + " pts", fmt(d.atr_pct) + "% of spot", d.atr_pct > 1.2 ? "Wide" : "Normal", d.atr_pct > 1.2 ? "warn" : ""));
+  if (d.bollinger) {
+    const pb = d.bollinger.pct_b;
+    rows.push(tr("Bollinger (20,2)", fmt(d.bollinger.mid, 0), fmt(d.bollinger.lower, 0) + " – " + fmt(d.bollinger.upper, 0) + " · BW " + fmt(d.bollinger.bandwidth_pct) + "%",
+      pb > 0.95 ? "Upper band" : pb < 0.05 ? "Lower band" : "Mid range", pb > 0.95 || pb < 0.05 ? "warn" : ""));
+  }
+  if (d.supertrend) rows.push(tr("Supertrend (10,3)", d.supertrend.level ? fmt(d.supertrend.level, 0) : "–", "Trailing stop", d.supertrend.dir === "bull" ? "Bullish" : "Bearish", d.supertrend.dir === "bull" ? "up" : "dn"));
+  if (d.volume) rows.push(tr("Volume / RVOL", d.volume.rvol ? fmt(d.volume.rvol) + "×" : "–", "OBV: " + (d.volume.obv_trend || "–"),
+    d.volume.rvol >= 1.3 ? "High vol" : d.volume.rvol < 0.7 ? "Low vol" : "Avg vol", d.volume.rvol >= 1.3 ? "acc" : ""));
+  if (d.swing_high_20 && d.swing_low_20) rows.push(tr("20D Swing Range", fmt(d.swing_low_20, 0) + "–" + fmt(d.swing_high_20, 0), "Recent structure", "Levels", "acc"));
+  if (bn?.close) rows.push(tr("BankNifty", fmt(bn.close, 0), "EMA20 " + fmt(bn.ema?.["20"], 0) + " · RSI " + fmt(bn.rsi14, 1), bn.close > bn.ema?.["20"] ? "Bullish" : "Bearish", bn.close > bn.ema?.["20"] ? "up" : "dn"));
+  tbody.innerHTML = rows.join("") || '<tr><td colspan="4" class="c mute">No indicators available.</td></tr>';
+}
+
+function getCSS(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+function renderTechCharts() {
+  const box = $("tech-chart-box"), leg = $("chart-legend");
+  const tf = ACTIVE_TF === "intraday" ? DATA?.technicals?.intraday : DATA?.technicals?.daily;
+  const bars = tf?.bars;
+  if (!bars || bars.length < 5) {
+    leg.style.display = "none";
+    box.innerHTML = '<div class="alert">No ' + (ACTIVE_TF === "intraday" ? "1H" : "daily") +
+      ' candle bars in the current data snapshot yet. Once you upload the updated <b>fetch.py</b> &amp; <b>.github/workflows/fetch-data.yml</b> to GitHub and run the Action, full EMA + Volume + RSI candlestick charts will render here automatically. Meanwhile, you can use <b>Manual Technical Override</b> below to include EMA/RSI/ADX in your composite score.</div>';
+    return;
+  }
+  leg.style.display = "flex";
+
+  const W = 920, pH = 260, vH = 74, rH = 88, gap1 = 14, gap2 = 14;
+  const H = pH + gap1 + vH + gap2 + rH + 26;
+  const padL = 10, padR = 56, padT = 10;
+  const cW = W - padL - padR;
+  const n = bars.length;
+  const step = cW / n;
+  const xAt = i => padL + i * step + step / 2;
+
+  // Price bounds (include EMAs & optionally nearby Pivot/Walls)
+  let minP = Infinity, maxP = -Infinity;
+  bars.forEach(b => {
+    minP = Math.min(minP, b.l, b.e9 ?? Infinity, b.e20 ?? Infinity, b.e50 ?? Infinity, SHOW_E200 ? (b.e200 ?? Infinity) : Infinity);
+    maxP = Math.max(maxP, b.h, b.e9 ?? -Infinity, b.e20 ?? -Infinity, b.e50 ?? -Infinity, SHOW_E200 ? (b.e200 ?? -Infinity) : -Infinity);
+  });
+  const pv = getPivotLevels();
+  const refLines = [];
+  if (SHOW_LEVELS) {
+    const pushRef = (val, label, col) => {
+      if (val && val >= minP * 0.96 && val <= maxP * 1.04) {
+        refLines.push({ val, label, col });
+        minP = Math.min(minP, val); maxP = Math.max(maxP, val);
+      }
+    };
+    if (pv) { pushRef(pv.p, "P", getCSS("--warn")); pushRef(pv.r1, "R1", getCSS("--bear")); pushRef(pv.s1, "S1", getCSS("--bull")); }
+    if (OC_ANALYSIS) { pushRef(OC_ANALYSIS.res, "CW", getCSS("--bear")); pushRef(OC_ANALYSIS.sup, "PW", getCSS("--bull")); }
+  }
+  const padP = (maxP - minP) * 0.06 || 10;
+  minP -= padP; maxP += padP;
+  const yP = v => padT + (maxP - v) / (maxP - minP) * (pH - padT);
+
+  const bullCol = getCSS("--bull"), bearCol = getCSS("--bear"), lineCol = getCSS("--line"), muteCol = getCSS("--mute"), accCol = getCSS("--acc"), warnCol = getCSS("--warn");
+
+  let svg = '<div class="chart-wrap" id="tc-wrap"><div class="chart-tt" id="tc-tt"></div><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Nifty price, EMA, volume and RSI chart">';
+
+  // Price grid
+  for (let i = 0; i <= 4; i++) {
+    const val = minP + (i / 4) * (maxP - minP);
+    const y = yP(val);
+    svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + lineCol + '" stroke-dasharray="3,3" stroke-width="1"/>';
+    svg += '<text x="' + (W - padR + 5) + '" y="' + (y + 3.5) + '" fill="' + muteCol + '" font-size="10.5">' + Math.round(val) + '</text>';
+  }
+  // Reference levels (Pivot / R1 / S1 / Call Wall / Put Wall)
+  refLines.forEach(rl => {
+    const y = yP(rl.val);
+    svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + rl.col + '" stroke-dasharray="4,4" stroke-opacity=".65" stroke-width="1"/>';
+    svg += '<text x="' + (padL + 4) + '" y="' + (y - 3) + '" fill="' + rl.col + '" font-size="9.5" font-weight="700">' + rl.label + ' ' + Math.round(rl.val) + '</text>';
+  });
+
+  // Candles or Close line
+  const cw = Math.max(2, step * 0.62);
+  if (SHOW_CANDLES) {
+    bars.forEach((b, i) => {
+      const x = xAt(i), col = b.c >= b.o ? bullCol : bearCol;
+      const yo = yP(b.o), yc = yP(b.c), top = Math.min(yo, yc), h = Math.max(1.2, Math.abs(yc - yo));
+      svg += '<line x1="' + x + '" y1="' + yP(b.h) + '" x2="' + x + '" y2="' + yP(b.l) + '" stroke="' + col + '" stroke-width="1"/>';
+      svg += '<rect x="' + (x - cw / 2) + '" y="' + top + '" width="' + cw + '" height="' + h + '" fill="' + col + '" opacity=".85"/>';
+    });
+  } else {
+    const pts = bars.map((b, i) => xAt(i).toFixed(1) + "," + yP(b.c).toFixed(1)).join(" ");
+    svg += '<polyline points="' + pts + '" fill="none" stroke="' + accCol + '" stroke-width="1.8"/>';
+  }
+  // EMAs
+  const drawLine = (key, col, w = 1.4) => {
+    let d = "", open = false;
+    bars.forEach((b, i) => {
+      const v = b[key];
+      if (v === null || v === undefined) { open = false; return; }
+      d += (open ? "L" : "M") + xAt(i).toFixed(1) + "," + yP(v).toFixed(1);
+      open = true;
+    });
+    if (d) svg += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '"/>';
+  };
+  if (SHOW_E200) drawLine("e200", "#64748b", 1.5);
+  drawLine("e50", "#9f4a9e", 1.3);
+  drawLine("e20", "#2b6cb0", 1.4);
+  drawLine("e9", "#f59e0b", 1.3);
+
+  // Volume Panel
+  const vTop = pH + gap1, vBot = vTop + vH;
+  const maxV = Math.max(...bars.map(b => b.v || 0), 1);
+  const avg20V = bars.slice(-20).reduce((a, b) => a + (b.v || 0), 0) / Math.min(20, bars.length);
+  svg += '<line x1="' + padL + '" y1="' + vTop + '" x2="' + (W - padR) + '" y2="' + vTop + '" stroke="' + lineCol + '"/>';
+  svg += '<text x="' + (padL + 2) + '" y="' + (vTop + 11) + '" fill="' + muteCol + '" font-size="10" font-weight="600">VOLUME' + (tf.vol_source?.includes("proxy") ? " (NIFTYBEES)" : "") + '</text>';
+  if (maxV > 1) {
+    bars.forEach((b, i) => {
+      if (!b.v) return;
+      const h = (b.v / maxV) * (vH - 14);
+      const col = b.c >= b.o ? bullCol : bearCol;
+      svg += '<rect x="' + (xAt(i) - cw / 2) + '" y="' + (vBot - h) + '" width="' + cw + '" height="' + h + '" fill="' + col + '" opacity=".55"/>';
+    });
+    if (avg20V > 0) {
+      const ay = vBot - (avg20V / maxV) * (vH - 14);
+      svg += '<line x1="' + padL + '" y1="' + ay + '" x2="' + (W - padR) + '" y2="' + ay + '" stroke="' + warnCol + '" stroke-dasharray="3,3" stroke-width="1"/>';
+      svg += '<text x="' + (W - padR + 5) + '" y="' + (ay + 3.5) + '" fill="' + warnCol + '" font-size="10">Avg ' + fmtK(avg20V) + '</text>';
+    }
+  } else {
+    svg += '<text x="' + (W / 2 - 60) + '" y="' + (vTop + vH / 2 + 4) + '" fill="' + muteCol + '" font-size="11">No volume returned for this feed</text>';
+  }
+
+  // RSI (14) Panel
+  const rTop = vBot + gap2, rBot = rTop + rH;
+  const yR = v => rTop + 14 + ((100 - cl(v, 0, 100)) / 100) * (rH - 16);
+  svg += '<line x1="' + padL + '" y1="' + rTop + '" x2="' + (W - padR) + '" y2="' + rTop + '" stroke="' + lineCol + '"/>';
+  svg += '<text x="' + (padL + 2) + '" y="' + (rTop + 11) + '" fill="' + muteCol + '" font-size="10" font-weight="600">RSI (14)</text>';
+  // OB/OS shaded bands
+  svg += '<rect x="' + padL + '" y="' + yR(100) + '" width="' + cW + '" height="' + (yR(70) - yR(100)) + '" fill="' + bearCol + '" opacity=".07"/>';
+  svg += '<rect x="' + padL + '" y="' + yR(30) + '" width="' + cW + '" height="' + (yR(0) - yR(30)) + '" fill="' + bullCol + '" opacity=".07"/>';
+  [70, 50, 30].forEach(lv => {
+    const y = yR(lv);
+    svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + (lv === 70 ? bearCol : lv === 30 ? bullCol : lineCol) + '" stroke-dasharray="' + (lv === 50 ? "2,3" : "4,3") + '" stroke-opacity=".7"/>';
+    svg += '<text x="' + (W - padR + 5) + '" y="' + (y + 3.5) + '" fill="' + muteCol + '" font-size="10">' + lv + '</text>';
+  });
+  let rPath = "", rOpen = false;
+  bars.forEach((b, i) => {
+    if (b.rsi === null || b.rsi === undefined) { rOpen = false; return; }
+    rPath += (rOpen ? "L" : "M") + xAt(i).toFixed(1) + "," + yR(b.rsi).toFixed(1);
+    rOpen = true;
+  });
+  if (rPath) svg += '<path d="' + rPath + '" fill="none" stroke="' + accCol + '" stroke-width="1.6"/>';
+
+  // X axis labels (~6 ticks)
+  const labelEvery = Math.max(1, Math.floor(n / 6));
+  for (let i = 0; i < n; i += labelEvery) {
+    svg += '<text x="' + xAt(i) + '" y="' + (rBot + 16) + '" text-anchor="middle" fill="' + muteCol + '" font-size="10">' + esc(bars[i].t) + '</text>';
+  }
+  // Crosshair line + interactive overlay
+  svg += '<line id="tc-xh" x1="-10" y1="' + padT + '" x2="-10" y2="' + rBot + '" stroke="' + muteCol + '" stroke-dasharray="3,3" stroke-width="1" opacity="0"/>';
+  svg += '<rect id="tc-hit" x="' + padL + '" y="' + padT + '" width="' + cW + '" height="' + (rBot - padT) + '" fill="transparent"/>';
+  svg += '</svg></div>';
+  box.innerHTML = svg;
+
+  const hit = $("tc-hit"), xh = $("tc-xh"), tt = $("tc-tt"), wrap = $("tc-wrap");
+  function move(ev) {
+    const pt = ev.touches ? ev.touches[0] : ev;
+    const rect = hit.getBoundingClientRect();
+    const rel = cl((pt.clientX - rect.left) / rect.width, 0, 1);
+    const idx = Math.min(n - 1, Math.max(0, Math.floor(rel * n)));
+    const b = bars[idx], x = xAt(idx);
+    xh.setAttribute("x1", x); xh.setAttribute("x2", x); xh.setAttribute("opacity", "0.85");
+    tt.innerHTML = "<b>" + esc(b.t) + "</b><br>O " + fmt(b.o, 1) + " · H " + fmt(b.h, 1) + "<br>L " + fmt(b.l, 1) + " · C <b>" + fmt(b.c, 1) + "</b>" +
+      (b.v ? "<br>Vol: " + fmtK(b.v) : "") +
+      "<br>E9 " + fmt(b.e9, 0) + " · E20 " + fmt(b.e20, 0) + " · E50 " + fmt(b.e50, 0) +
+      (b.rsi !== null ? "<br>RSI: <b>" + fmt(b.rsi, 1) + "</b>" : "");
+    tt.style.left = rel > 0.62 ? "auto" : "10px";
+    tt.style.right = rel > 0.62 ? "62px" : "auto";
+    tt.classList.add("show");
+  }
+  hit.addEventListener("mousemove", move);
+  hit.addEventListener("touchmove", move, { passive: true });
+  hit.addEventListener("mouseleave", () => { xh.setAttribute("opacity", "0"); tt.classList.remove("show"); });
+}
+
+document.querySelectorAll("[data-tf]").forEach(b => b.addEventListener("click", () => {
+  ACTIVE_TF = b.dataset.tf;
+  document.querySelectorAll("[data-tf]").forEach(x => x.classList.toggle("active", x === b));
+  renderTechCharts();
+}));
+$("tg-candle").onclick = e => { SHOW_CANDLES = !SHOW_CANDLES; e.target.classList.toggle("active", SHOW_CANDLES); renderTechCharts(); };
+$("tg-levels").onclick = e => { SHOW_LEVELS = !SHOW_LEVELS; e.target.classList.toggle("active", SHOW_LEVELS); renderTechCharts(); };
+$("tg-e200").onclick = e => { SHOW_E200 = !SHOW_E200; e.target.classList.toggle("active", SHOW_E200); renderTechCharts(); };
+
+/* Manual Tech Override */
+const MT_IDS = ["price", "e9", "e20", "e50", "e200", "rsi", "adx", "rvol", "macd", "st"];
+try {
+  const saved = JSON.parse(localStorage.getItem("fb_mt") || "null");
+  if (saved) {
+    MANUAL_TECH = saved;
+    MT_IDS.forEach(k => { if (saved[k] !== null && saved[k] !== undefined) $("mt_" + k).value = saved[k]; });
+    $("mt_status").textContent = "Manual override active (saved on device).";
+  }
+} catch (e) {}
+$("mt_apply").onclick = () => {
+  const obj = {};
+  MT_IDS.forEach(k => {
+    const v = $("mt_" + k).value.trim();
+    obj[k] = (k === "macd" || k === "st") ? (v || null) : (v === "" ? null : parseFloat(v));
+  });
+  MANUAL_TECH = obj;
+  try { localStorage.setItem("fb_mt", JSON.stringify(obj)); } catch (e) {}
+  $("mt_status").textContent = "Manual override applied to Technicals pillar.";
+  renderTechOverview(); calcAll(); toast("Manual technicals applied");
+};
+$("mt_clear").onclick = () => {
+  MANUAL_TECH = null;
+  MT_IDS.forEach(k => { $("mt_" + k).value = ""; });
+  try { localStorage.removeItem("fb_mt"); } catch (e) {}
+  $("mt_status").textContent = "Using automatic data.json technicals.";
+  renderTechOverview(); calcAll(); toast("Reverted to auto technicals");
+};
+
+/* ==================== OPTION CHAIN & GREEKS RENDER ==================== */
+function renderOCCharts() {
+  const a = OC_ANALYSIS; if (!a) return;
+  const rows = a.rows.filter(r => Math.abs(r.strike - a.spot) <= a.spot * 0.04);
+  if (!rows.length) return;
+  const bullCol = getCSS("--bull"), bearCol = getCSS("--bear"), lineCol = getCSS("--line"), muteCol = getCSS("--mute"), warnCol = getCSS("--warn"), accCol = getCSS("--acc");
+
+  // 1. OI / Change-in-OI / Volume grouped bar chart
+  {
+    const W = 540, H = 228, padL = 42, padR = 12, padT = 18, padB = 34;
+    const cW = W - padL - padR, cH = H - padT - padB;
+    const keyC = OI_MODE === "oi" ? "ceOI" : OI_MODE === "chg" ? "ceChg" : "ceVol";
+    const keyP = OI_MODE === "oi" ? "peOI" : OI_MODE === "chg" ? "peChg" : "peVol";
+    const vals = rows.flatMap(r => [r[keyC] || 0, r[keyP] || 0]);
+    const maxV = Math.max(...vals.map(Math.abs), 1);
+    const hasNeg = vals.some(v => v < 0);
+    const zeroY = hasNeg ? padT + cH * 0.62 : padT + cH;
+    const scalePos = hasNeg ? (cH * 0.58) / maxV : (cH - 4) / maxV;
+    const scaleNeg = hasNeg ? (cH * 0.34) / maxV : 0;
+    const step = cW / rows.length, bw = Math.max(2, step * 0.38);
+
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    if (OI_MODE === "vol" && !a.hasVol) {
+      s += '<text x="' + (W / 2) + '" y="' + (H / 2) + '" text-anchor="middle" fill="' + muteCol + '" font-size="12">Volume not present in this snapshot. Update fetch.py or upload NSE CSV.</text>';
+    } else {
+      s += '<line x1="' + padL + '" y1="' + zeroY + '" x2="' + (W - padR) + '" y2="' + zeroY + '" stroke="' + lineCol + '"/>';
+      s += '<text x="' + (padL - 5) + '" y="' + (padT + 8) + '" text-anchor="end" fill="' + muteCol + '" font-size="9.5">' + fmtK(maxV) + '</text>';
+      s += '<text x="' + (padL - 5) + '" y="' + (zeroY + 3) + '" text-anchor="end" fill="' + muteCol + '" font-size="9.5">0</text>';
+      const every = Math.max(1, Math.ceil(rows.length / 8));
+      rows.forEach((r, i) => {
+        const cx = padL + i * step + step / 2;
+        const cv = r[keyC] || 0, pv = r[keyP] || 0;
+        const ch = cv >= 0 ? cv * scalePos : Math.abs(cv) * scaleNeg;
+        const ph = pv >= 0 ? pv * scalePos : Math.abs(pv) * scaleNeg;
+        s += '<rect x="' + (cx - bw - 0.5) + '" y="' + (cv >= 0 ? zeroY - ch : zeroY) + '" width="' + bw + '" height="' + ch + '" fill="' + bearCol + '" opacity=".85"><title>' + r.strike + ' CE: ' + fmtK(cv) + '</title></rect>';
+        s += '<rect x="' + (cx + 0.5) + '" y="' + (pv >= 0 ? zeroY - ph : zeroY) + '" width="' + bw + '" height="' + ph + '" fill="' + bullCol + '" opacity=".85"><title>' + r.strike + ' PE: ' + fmtK(pv) + '</title></rect>';
+        if (i % every === 0) s += '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" fill="' + muteCol + '" font-size="9.5">' + r.strike + '</text>';
+        if (r.strike === a.atm.strike) s += '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + (H - padB) + '" stroke="' + accCol + '" stroke-dasharray="3,2"/><text x="' + cx + '" y="12" text-anchor="middle" fill="' + accCol + '" font-size="9.5" font-weight="700">ATM</text>';
+      });
+    }
+    s += '</svg><div class="legend"><span><i style="background:' + bearCol + '"></i>Calls (Resistance)</span><span><i style="background:' + bullCol + '"></i>Puts (Support)</span><span class="tag">Max Pain: ' + a.mp + '</span></div>';
+    $("chart-oi").innerHTML = s;
+  }
+
+  // 2. Net GEX profile
+  {
+    const W = 540, H = 228, padL = 46, padR = 12, padT = 18, padB = 34;
+    const cW = W - padL - padR, cH = H - padT - padB;
+    const maxG = Math.max(...rows.map(r => Math.abs(r.netGex)), 0.1);
+    const zeroY = padT + cH / 2;
+    const scale = (cH / 2 - 6) / maxG;
+    const step = cW / rows.length, bw = Math.max(3, step * 0.68);
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    s += '<line x1="' + padL + '" y1="' + zeroY + '" x2="' + (W - padR) + '" y2="' + zeroY + '" stroke="' + lineCol + '"/>';
+    s += '<text x="' + (padL - 5) + '" y="' + (padT + 10) + '" text-anchor="end" fill="' + bullCol + '" font-size="9.5">+' + fmt(maxG, 0) + 'Cr</text>';
+    s += '<text x="' + (padL - 5) + '" y="' + (zeroY + 3) + '" text-anchor="end" fill="' + muteCol + '" font-size="9.5">0</text>';
+    s += '<text x="' + (padL - 5) + '" y="' + (H - padB) + '" text-anchor="end" fill="' + bearCol + '" font-size="9.5">−' + fmt(maxG, 0) + 'Cr</text>';
+    const every = Math.max(1, Math.ceil(rows.length / 8));
+    rows.forEach((r, i) => {
+      const cx = padL + i * step + step / 2;
+      const h = Math.abs(r.netGex) * scale;
+      const col = r.netGex >= 0 ? bullCol : bearCol;
+      s += '<rect x="' + (cx - bw / 2) + '" y="' + (r.netGex >= 0 ? zeroY - h : zeroY) + '" width="' + bw + '" height="' + h + '" fill="' + col + '" opacity=".82"><title>' + r.strike + ' Net GEX: ' + fmt(r.netGex, 1) + ' Cr</title></rect>';
+      if (i % every === 0) s += '<text x="' + cx + '" y="' + (H - 12) + '" text-anchor="middle" fill="' + muteCol + '" font-size="9.5">' + r.strike + '</text>';
+      if (r.strike === a.atm.strike) s += '<line x1="' + cx + '" y1="' + padT + '" x2="' + cx + '" y2="' + (H - padB) + '" stroke="' + accCol + '" stroke-dasharray="3,2"/><text x="' + cx + '" y="12" text-anchor="middle" fill="' + accCol + '" font-size="9.5" font-weight="700">Spot</text>';
+    });
+    s += '</svg><div class="legend"><span>Net GEX: <b class="' + (a.netGEXCr >= 0 ? "up" : "dn") + '">' + (a.netGEXCr >= 0 ? "+" : "") + fmt(a.netGEXCr, 0) + ' Cr</b> per 1% move</span>' + (a.gexFlip ? '<span>Est. flip: <b>' + a.gexFlip + '</b></span>' : '') + '</div>';
+    $("chart-gex").innerHTML = s;
+  }
+
+  // 3. IV Smile / Skew Curve
+  {
+    const W = 920, H = 200, padL = 42, padR = 20, padT = 16, padB = 30;
+    const cW = W - padL - padR, cH = H - padT - padB;
+    const validIV = rows.flatMap(r => [r.ceIV > 0 ? r.ceIV : null, r.peIV > 0 ? r.peIV : null]).filter(x => x !== null);
+    const vix = num("vx");
+    if (vix) validIV.push(vix);
+    if (!validIV.length) { $("chart-iv").innerHTML = '<div class="tag">No IV data available.</div>'; return; }
+    let minI = Math.min(...validIV), maxI = Math.max(...validIV);
+    const pd = (maxI - minI) * 0.12 || 1;
+    minI = Math.max(0, minI - pd); maxI += pd;
+    const xAt = i => padL + (i / Math.max(1, rows.length - 1)) * cW;
+    const yAt = v => padT + ((maxI - v) / (maxI - minI)) * cH;
+    let s = '<svg viewBox="0 0 ' + W + ' ' + H + '">';
+    for (let i = 0; i <= 3; i++) {
+      const val = minI + (i / 3) * (maxI - minI), y = yAt(val);
+      s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + lineCol + '" stroke-dasharray="3,3"/>';
+      s += '<text x="' + (padL - 5) + '" y="' + (y + 3.5) + '" text-anchor="end" fill="' + muteCol + '" font-size="10">' + fmt(val, 1) + '%</text>';
+    }
+    if (vix) {
+      const yv = yAt(vix);
+      s += '<line x1="' + padL + '" y1="' + yv + '" x2="' + (W - padR) + '" y2="' + yv + '" stroke="' + warnCol + '" stroke-dasharray="5,4"/>';
+      s += '<text x="' + (W - padR - 4) + '" y="' + (yv - 3) + '" text-anchor="end" fill="' + warnCol + '" font-size="10" font-weight="600">VIX ' + fmt(vix, 1) + '%</text>';
+    }
+    const line = (key, col) => {
+      let d = "", open = false;
+      rows.forEach((r, i) => {
+        const v = r[key];
+        if (!v || v <= 0) { open = false; return; }
+        d += (open ? "L" : "M") + xAt(i).toFixed(1) + "," + yAt(v).toFixed(1);
+        open = true;
+      });
+      if (d) s += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2"/>';
+    };
+    line("ceIV", bearCol); line("peIV", bullCol);
+    const every = Math.max(1, Math.ceil(rows.length / 10));
+    rows.forEach((r, i) => {
+      if (i % every === 0) s += '<text x="' + xAt(i) + '" y="' + (H - 10) + '" text-anchor="middle" fill="' + muteCol + '" font-size="10">' + r.strike + '</text>';
+      if (r.strike === a.atm.strike) s += '<line x1="' + xAt(i) + '" y1="' + padT + '" x2="' + xAt(i) + '" y2="' + (H - padB) + '" stroke="' + accCol + '" stroke-dasharray="3,2"/><text x="' + xAt(i) + '" y="12" text-anchor="middle" fill="' + accCol + '" font-size="10" font-weight="700">ATM</text>';
+    });
+    s += '</svg>';
+    $("chart-iv").innerHTML = s;
+  }
+}
+
+function renderOC() {
+  if (!OC) {
+    $("oc-kpis").innerHTML = "";
+    $("oc-atm-greeks").textContent = "Waiting for option chain data.";
+    $("ov-oc").innerHTML = '<div class="tag">Waiting for option chain…</div>';
+    $("oc-tbody").innerHTML = '<tr><td class="c mute" style="padding:16px">Waiting for option chain data.</td></tr>';
+    OC_ANALYSIS = null; return;
+  }
+  const spot = num("ocp");
+  if (spot === null || spot <= 0) { $("oc-atm-greeks").textContent = "Enter spot price to compute Greeks & analysis."; return; }
+  const dte = num("oc-dte") || 3;
+  const rPct = num("oc-r") ?? 6.5;
+  const lot = Math.max(1, Math.round(num("oc-lot") || 65));
+
+  const a = analyseOC(OC, spot, dte, rPct, lot);
+  OC_ANALYSIS = a;
+
+  const kpi = (lbl, val, sub, cls = "") => '<div class="kpi"><span>' + lbl + '</span><strong class="' + cls + '">' + val + '</strong>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  const pcrCls = a.pcr >= 1.2 ? "up" : a.pcr <= 0.8 ? "dn" : "";
+  const pcrCCls = a.pcrChg !== null ? (a.pcrChg >= 1.2 ? "up" : a.pcrChg <= 0.8 ? "dn" : "") : "";
+  const pcrVCls = a.pcrVol !== null ? (a.pcrVol >= 1.15 ? "up" : a.pcrVol <= 0.85 ? "dn" : "") : "";
+  const gexCls = a.netGEXCr >= 0 ? "up" : "dn";
+  const skewStr = a.ivSkew !== null ? (a.ivSkew >= 0 ? "+" : "") + fmt(a.ivSkew, 1) + "%" : "–";
+
+  // Overview snapshot card
+  $("ov-oc").innerHTML =
+    kpi("PCR (OI)", a.pcr !== null ? fmt(a.pcr) : "–", a.pcrChg !== null ? "Chg-OI PCR: " + fmt(a.pcrChg) : "Total OI ratio", pcrCls) +
+    kpi("Volume PCR", a.pcrVol !== null ? fmt(a.pcrVol) : "–", a.hasVol ? "PE " + fmtK(a.peVol) + " / CE " + fmtK(a.ceVol) : "Run new fetch.py", pcrVCls) +
+    kpi("Put / Call Walls", a.sup + " / " + a.res, "Fresh PW " + a.pw + " · CW " + a.cw, "acc") +
+    kpi("Max Pain", a.mp, "ATM " + a.atm.strike + " straddle ₹" + fmt(a.straddle, 1), "") +
+    kpi("Expected Range", fmt(a.lo, 0) + "–" + fmt(a.hi, 0), "1-SD IV move ±" + fmt(a.em1sd, 0) + " pts", "") +
+    kpi("Net GEX (est.)", (a.netGEXCr >= 0 ? "+" : "") + fmt(a.netGEXCr, 0) + " Cr", a.netGEXCr >= 0 ? "Long γ (pinning)" : "Short γ (trending)", gexCls) +
+    kpi("IV Skew (25Δ)", skewStr, "ATM IV " + fmt(a.atmIV, 1) + "% · DTE " + fmt(a.dte, 1), a.ivSkew > 3 ? "dn" : "") +
+    kpi("ATM Straddle Θ", a.atm.ceG && a.atm.peG ? "₹" + fmt((a.atm.ceG.theta + a.atm.peG.theta) * lot, 0) + "/d" : "–", "Per lot (" + lot + ") decay", "warn");
+  $("ov-oc-note").textContent = spot < a.sup ? "Spot is below main Put Wall " + a.sup + " — support may be giving way." :
+    spot > a.res ? "Spot is above main Call Wall " + a.res + " — breakout / short-covering risk." :
+    "Spot sits between Put Wall " + a.sup + " and Call Wall " + a.res + ". Near-ATM ΔOI: PE " + fmtK(a.nearPeChg) + " vs CE " + fmtK(a.nearCeChg) + ".";
+
+  // Full tab KPIs
+  $("oc-kpis").innerHTML =
+    kpi("PCR (OI)", fmt(a.pcr), "PE " + fmtK(a.peOI) + " / CE " + fmtK(a.ceOI), pcrCls) +
+    kpi("PCR (Chg OI)", a.pcrChg !== null ? fmt(a.pcrChg) : "–", "PE " + fmtK(a.peChg) + " / CE " + fmtK(a.ceChg), pcrCCls) +
+    kpi("PCR (Volume)", a.pcrVol !== null ? fmt(a.pcrVol) : "–", a.hasVol ? "PE " + fmtK(a.peVol) + " / CE " + fmtK(a.ceVol) : "Pending fetch.py", pcrVCls) +
+    kpi("Support (Max PE)", a.sup, "Fresh PW: " + a.pw, "up") +
+    kpi("Resist (Max CE)", a.res, "Fresh CW: " + a.cw, "dn") +
+    kpi("Max Pain", a.mp, "Expiry pin zone", "warn") +
+    kpi("ATM " + a.atm.strike + " Straddle", "₹" + fmt(a.straddle, 2), fmt(a.lo, 0) + " – " + fmt(a.hi, 0), "") +
+    kpi("1-SD Move (IV)", "±" + fmt(a.em1sd, 0) + " pts", "ATM IV " + fmt(a.atmIV, 1) + "% · " + fmt(a.dte, 1) + "d", "acc") +
+    kpi("IV Skew (PE−CE)", skewStr, a.p25 && a.c25 ? a.p25.strike + "P vs " + a.c25.strike + "C" : "OTM ~25Δ", a.ivSkew > 3 ? "dn" : "") +
+    kpi("Net GEX (est.)", (a.netGEXCr >= 0 ? "+" : "") + fmt(a.netGEXCr, 0) + " Cr", a.gexFlip ? "Flip ~" + a.gexFlip : (a.netGEXCr >= 0 ? "Stabilizing" : "Volatile"), gexCls);
+
+  // ATM Greeks Box
+  const ceG = a.atm.ceG, peG = a.atm.peG;
+  if (ceG && peG) {
+    $("oc-atm-greeks").innerHTML =
+      '<div><b>ATM ' + a.atm.strike + ' Greeks (Lot = ' + lot + ', DTE = ' + fmt(a.dte, 2) + ', r = ' + fmt(rPct, 1) + '%)</b><span class="tag">ATM IV ' + fmt(a.atmIV, 1) + '%</span></div>' +
+      '<div><span class="dn"><b>CE</b> ₹' + fmt(a.atm.ceLTP) + '</span><span>Δ <b>' + fmt(ceG.delta, 2) + '</b> · Γ ' + fmt(ceG.gamma, 4) + ' · Θ <b>' + fmt(ceG.theta, 1) + '</b> (₹' + fmt(ceG.theta * lot, 0) + '/lot) · ν ' + fmt(ceG.vega, 2) + ' (₹' + fmt(ceG.vega * lot, 0) + '/1%)</span></div>' +
+      '<div><span class="up"><b>PE</b> ₹' + fmt(a.atm.peLTP) + '</span><span>Δ <b>' + fmt(peG.delta, 2) + '</b> · Γ ' + fmt(peG.gamma, 4) + ' · Θ <b>' + fmt(peG.theta, 1) + '</b> (₹' + fmt(peG.theta * lot, 0) + '/lot) · ν ' + fmt(peG.vega, 2) + ' (₹' + fmt(peG.vega * lot, 0) + '/1%)</span></div>';
+  }
+  $("oc-iv-warn").textContent = a.fallbackCount ? a.fallbackCount + " cell(s) used inferred IV (*)" : "";
+
+  // Table header & body
+  const showG = $("oc-greeks").checked, showV = $("oc-vol").checked;
+  $("oc-thead").innerHTML = "<tr>" +
+    (showV ? '<th class="c">Bld</th><th>Vol</th>' : "") +
+    "<th>Chg OI</th><th>OI</th><th>IV</th>" +
+    (showG ? "<th>Δ</th><th>Γ</th><th>Θ</th><th>ν</th>" : "") +
+    "<th>CE LTP</th><th class='strk'>STRIKE</th><th>PE LTP</th>" +
+    (showG ? "<th>ν</th><th>Θ</th><th>Γ</th><th>Δ</th>" : "") +
+    "<th>IV</th><th>OI</th><th>Chg OI</th>" +
+    (showV ? '<th>Vol</th><th class="c">Bld</th>' : "") + "</tr>";
+
+  const atmIdx = a.rows.findIndex(r => r.strike === a.atm.strike);
+  const loI = OC_WIN >= 500 ? 0 : Math.max(0, atmIdx - OC_WIN);
+  const hiI = OC_WIN >= 500 ? a.rows.length : Math.min(a.rows.length, atmIdx + OC_WIN + 1);
+  const view = a.rows.slice(loI, hiI);
+  const maxOI = Math.max(...view.flatMap(r => [r.ceOI || 0, r.peOI || 0]), 1);
+
+  $("oc-tbody").innerHTML = view.map(r => {
+    const badges = (r.strike === a.atm.strike ? '<span class="tag-mini tag-atm">ATM</span>' : "") +
+      (r.strike === a.res ? '<span class="tag-mini tag-cw">CW</span>' : "") +
+      (r.strike === a.sup ? '<span class="tag-mini tag-pw">PW</span>' : "") +
+      (r.strike === a.mp ? '<span class="tag-mini tag-mp">MP</span>' : "");
+    const cG = r.ceG, pG = r.peG;
+    const buHtml = b => b ? '<span class="' + b.cls + '" title="' + b.label + '">' + b.code + '</span>' : '<span class="mute">–</span>';
+    return '<tr class="' + (r.strike === a.atm.strike ? "atm" : "") + '">' +
+      (showV ? '<td class="c">' + buHtml(r.ceBu) + '</td><td class="mute">' + fmtK(r.ceVol) + '</td>' : "") +
+      '<td class="' + (r.ceChg > 0 ? "dn" : r.ceChg < 0 ? "up" : "mute") + '">' + fmtK(r.ceChg) + '</td>' +
+      '<td class="oi-cell oi-ce"><span class="oib" style="width:' + (r.ceOI / maxOI * 100).toFixed(1) + '%"></span>' + fmtK(r.ceOI) + '</td>' +
+      '<td>' + fmt(r.ceIVUsed, 1) + (r.ceEst ? "*" : "") + '</td>' +
+      (showG ? '<td>' + (cG ? fmt(cG.delta, 2) : "–") + '</td><td class="mute">' + (cG ? fmt(cG.gamma, 4) : "–") + '</td><td class="dn">' + (cG ? fmt(cG.theta, 1) : "–") + '</td><td class="mute">' + (cG ? fmt(cG.vega, 1) : "–") + '</td>' : "") +
+      '<td class="pick" data-pick="CE" data-k="' + r.strike + '" data-ltp="' + r.ceLTP + '" data-d="' + (cG ? cG.delta.toFixed(3) : "") + '" data-t="' + (cG ? cG.theta.toFixed(2) : "") + '"><b>' + fmt(r.ceLTP) + '</b></td>' +
+      '<td class="strk">' + r.strike + badges + '</td>' +
+      '<td class="pick" data-pick="PE" data-k="' + r.strike + '" data-ltp="' + r.peLTP + '" data-d="' + (pG ? pG.delta.toFixed(3) : "") + '" data-t="' + (pG ? pG.theta.toFixed(2) : "") + '"><b>' + fmt(r.peLTP) + '</b></td>' +
+      (showG ? '<td class="mute">' + (pG ? fmt(pG.vega, 1) : "–") + '</td><td class="dn">' + (pG ? fmt(pG.theta, 1) : "–") + '</td><td class="mute">' + (pG ? fmt(pG.gamma, 4) : "–") + '</td><td>' + (pG ? fmt(pG.delta, 2) : "–") + '</td>' : "") +
+      '<td>' + fmt(r.peIVUsed, 1) + (r.peEst ? "*" : "") + '</td>' +
+      '<td class="oi-cell oi-pe"><span class="oib" style="width:' + (r.peOI / maxOI * 100).toFixed(1) + '%"></span>' + fmtK(r.peOI) + '</td>' +
+      '<td class="' + (r.peChg > 0 ? "up" : r.peChg < 0 ? "dn" : "mute") + '">' + fmtK(r.peChg) + '</td>' +
+      (showV ? '<td class="mute">' + fmtK(r.peVol) + '</td><td class="c">' + buHtml(r.peBu) + '</td>' : "") + '</tr>';
+  }).join("");
+
+  // Click strike LTP -> populate Position Size & Greeks Risk
+  $("oc-tbody").querySelectorAll("[data-pick]").forEach(td => td.addEventListener("click", () => {
+    const ltp = parseFloat(td.dataset.ltp), k = td.dataset.k, ty = td.dataset.pick;
+    if (!ltp) { toast("No LTP for " + k + " " + ty); return; }
+    PS_MODE = "lot";
+    document.querySelectorAll("[data-pm]").forEach(b => b.classList.toggle("active", b.dataset.pm === "lot"));
+    $("ps-lot").value = lot;
+    $("en").value = ltp.toFixed(2);
+    $("sl").value = (ltp * 0.75).toFixed(2);
+    $("tg").value = (ltp * 1.5).toFixed(2);
+    $("ps-d").value = td.dataset.d;
+    $("ps-t").value = td.dataset.t;
+    $("ps-picked").style.display = "inline-flex";
+    $("ps-picked").textContent = "Loaded: NIFTY " + k + " " + ty + " @ ₹" + ltp.toFixed(2) + " (SL set to −25%, edit as needed)";
+    ps(); showTab("tl"); toast("Loaded " + k + " " + ty + " into Position Size");
+  }));
+
+  if (a.pcr !== null) { $("in_pcr").value = a.pcr.toFixed(2); saveKeep("pcr"); }
+  vix(); lv(); renderOCCharts(); calcAll();
+}
+
+function setOC(rows, spot, label, expiry, lotSize, refIso) {
+  OC = rows; OC_SOURCE = label;
+  if (spot) $("ocp").value = spot;
+  else if ($("ocp").value === "" && num("pc") !== null) $("ocp").value = num("pc");
+  if (expiry) { $("oc-exp").value = expiry; $("oc-dte").value = computeDTE(expiry, refIso); }
+  else if (!$("oc-dte").value) $("oc-dte").value = "3";
+  if (lotSize) { $("oc-lot").value = lotSize; $("ps-lot").value = lotSize; }
+  $("ocs").textContent = label;
+  renderOC();
+}
+["ocp", "oc-dte", "oc-r", "oc-lot"].forEach(id => $(id).addEventListener("input", () => {
+  if (id === "oc-r") try { localStorage.setItem("fb_r", $("oc-r").value); } catch (e) {}
+  if (id === "oc-lot") { $("ps-lot").value = $("oc-lot").value; try { localStorage.setItem("fb_lot", $("oc-lot").value); } catch (e) {} }
+  renderOC();
+}));
+["oc-greeks", "oc-vol"].forEach(id => $(id).addEventListener("change", renderOC));
+document.querySelectorAll("[data-win]").forEach(b => b.addEventListener("click", () => {
+  OC_WIN = +b.dataset.win;
+  document.querySelectorAll("[data-win]").forEach(x => x.classList.toggle("active", x === b));
+  renderOC();
+}));
+document.querySelectorAll("[data-oim]").forEach(b => b.addEventListener("click", () => {
+  OI_MODE = b.dataset.oim;
+  document.querySelectorAll("[data-oim]").forEach(x => x.classList.toggle("active", x === b));
+  renderOCCharts();
+}));
+$("ocf").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    MANUAL_OC = true;
+    setOC(parseOC(await f.text()), null, "From uploaded CSV: " + f.name + " (live Greeks computed locally).", $("oc-exp").value || null, num("oc-lot") || 65, null);
+    toast("Loaded CSV: " + f.name);
+  } catch (x) { $("oc-atm-greeks").textContent = x.message; }
+});
+
+/* ==================== POSITION SIZE & GREEKS RISK ==================== */
+function ps() {
+  const cap = num("cap"), rk = num("rk"), en = num("en"), sl = num("sl"), tg = num("tg");
+  const lot = PS_MODE === "lot" ? Math.max(1, Math.round(num("ps-lot") || 65)) : 1;
+  const delta = num("ps-d"), theta = num("ps-t"), side = $("ps-side").value;
+  const o = $("ps");
+  if (cap === null || rk === null || en === null || sl === null || en === sl) {
+    o.textContent = "Fill capital, entry and stop-loss to compute safe quantity & Greeks risk."; return;
+  }
+  const risk = (cap * rk) / 100;
+  const perUnit = Math.abs(en - sl);
+  const rawQty = Math.floor(risk / perUnit);
+  const lots = Math.floor(rawQty / lot);
+  const qty = PS_MODE === "lot" ? lots * lot : rawQty;
+  const isBuyer = side === "buy" ? true : side === "sell" ? false : (sl < en);
+
+  let h = '<div><span>Max loss budget (' + fmt(rk, 1) + '%)</span><b>₹' + fmt(risk, 0) + '</b></div>';
+  if (PS_MODE === "lot") {
+    h += '<div><span>Recommended lots</span><b class="' + (lots > 0 ? "acc" : "dn") + '">' + lots + ' lot' + (lots === 1 ? "" : "s") + ' (' + qty + ' qty)</b></div>';
+    if (lots === 0) h += '<div class="dn"><span>Note</span><b>1 lot risks ₹' + fmt(perUnit * lot, 0) + ' (above budget)</b></div>';
+  } else {
+    h += '<div><span>Quantity</span><b class="acc">' + qty + '</b></div>';
+  }
+  h += '<div><span>' + (isBuyer ? 'Capital outlay (premium / notional)' : 'Credit / notional (margin needed is extra)') + '</span><b>₹' + fmt(qty * en, 0) + '</b></div>';
+  if (isBuyer && qty * en > cap) h += '<div class="dn"><span>Warning</span><b>Outlay is more than your capital</b></div>';
+  if ((side === "buy" && sl > en) || (side === "sell" && sl < en)) h += '<div class="dn"><span>Warning</span><b>Stop-loss is on the wrong side for this option side</b></div>';
+  h += '<div><span>Loss if stopped out</span><b class="dn">₹' + fmt(qty * perUnit, 0) + '</b></div>';
+  if (tg !== null) {
+    const rw = Math.abs(tg - en), ok = (tg - en) * (en - sl) > 0;
+    if (ok) {
+      const rr = rw / perUnit;
+      h += '<div><span>Reward at target</span><b class="up">₹' + fmt(qty * rw, 0) + '</b></div>';
+      h += '<div><span>Reward : Risk</span><b>' + fmt(rr) + ' : 1</b></div>';
+      h += '<div><span>Breakeven win rate</span><b>' + fmt(100 / (1 + rr), 1) + '%</b></div>';
+    } else {
+      h += '<div class="dn"><span>Warning</span><b>Target &amp; SL are on the same side of entry</b></div>';
+    }
+  }
+  if (delta !== null && Math.abs(delta) > 0.01) {
+    const spotMove = perUnit / Math.abs(delta);
+    h += '<div><span>Est. Nifty move to hit SL (Δ ' + fmt(delta, 2) + ')</span><b>~' + fmt(spotMove, 0) + ' pts</b></div>';
+  }
+  if (theta !== null && qty > 0) {
+    const thImpact = (isBuyer ? -1 : 1) * Math.abs(theta) * qty;
+    h += '<div><span>Daily Theta impact (' + (isBuyer ? "bleed" : "carry") + ')</span><b class="' + (thImpact >= 0 ? "up" : "dn") + '">' + (thImpact >= 0 ? "+" : "−") + '₹' + fmt(Math.abs(thImpact), 0) + '/day</b></div>';
+  }
+  o.innerHTML = h;
+}
+["cap", "rk", "ps-lot", "en", "sl", "tg", "ps-d", "ps-t", "ps-side"].forEach(i => $(i).addEventListener("input", ps));
+document.querySelectorAll("[data-pm]").forEach(b => b.addEventListener("click", () => {
+  PS_MODE = b.dataset.pm;
+  document.querySelectorAll("[data-pm]").forEach(x => x.classList.toggle("active", x === b));
+  $("lbl-lot").style.display = PS_MODE === "lot" ? "" : "none";
+  $("lot-presets").style.display = PS_MODE === "lot" ? "flex" : "none";
+  ps();
+}));
+document.querySelectorAll("[data-lot]").forEach(b => b.addEventListener("click", () => {
+  $("ps-lot").value = b.dataset.lot;
+  document.querySelectorAll("[data-lot]").forEach(x => x.classList.toggle("active", x === b));
+  ps();
+}));
+
+/* ==================== CHECKLIST, WEIGHTS & PERSISTENCE ==================== */
+const CHECKS = [
+  "Checked GIFT Nifty, US close & Asian markets",
+  "Noted FII/DII flow, USD/INR & US 10Y yield",
+  "Checked Daily & 1H EMA stack, RSI-14 & Volume RVOL",
+  "Checked India VIX regime, ATM IV & DTE (expiry proximity)",
+  "Marked Pivot, CPR width, Put Wall, Call Wall & Max Pain",
+  "Checked Net GEX (pinning vs breakout) & IV Skew",
+  "No major event clash (RBI, Fed, CPI, earnings)",
+  "Fixed stop-loss, lot size & max loss for the day",
+  "Not trading to recover a previous loss",
+];
+const dayKey = new Date().toDateString();
+let chkState = {};
+try { const j = JSON.parse(localStorage.getItem("pm_ck") || "{}"); if (j.d === dayKey) chkState = j.s || {}; } catch (e) {}
+$("ck").innerHTML = CHECKS.map((t, i) => '<label class="chk"><input type="checkbox" data-i="' + i + '"' + (chkState[i] ? " checked" : "") + "><span>" + t + "</span></label>").join("");
+$("ck").addEventListener("change", e => {
+  chkState[e.target.dataset.i] = e.target.checked;
+  try { localStorage.setItem("pm_ck", JSON.stringify({ d: dayKey, s: chkState })); } catch (x) {}
+});
+
+const KEEP = ["fii", "dii", "pcr", "gift"];
+function saveKeep(id) {
+  try {
+    const o = JSON.parse(localStorage.getItem("pm_keep") || "{}"), el = $("in_" + id);
+    if (el.value === "") delete o[id]; else o[id] = { v: el.value, t: Date.now() };
+    localStorage.setItem("pm_keep", JSON.stringify(o));
+  } catch (e) {}
+}
+KEEP.forEach(k => $("in_" + k).addEventListener("input", () => saveKeep(k)));
+try {
+  const o = JSON.parse(localStorage.getItem("pm_keep") || "{}"), n = [];
+  KEEP.forEach(k => {
+    const x = o[k];
+    if (x && Date.now() - x.t < (k === "gift" ? 12 * 36e5 : 4 * 864e5)) { $("in_" + k).value = x.v; n.push(k.toUpperCase()); }
+  });
+  if (n.length) $("sv").textContent = "Restored from device: " + n.join(", ") + ". Update if stale.";
+  const sr = localStorage.getItem("fb_r"); if (sr) $("oc-r").value = sr;
+  const sl = localStorage.getItem("fb_lot"); if (sl) { $("oc-lot").value = sl; $("ps-lot").value = sl; }
+  const wt = JSON.parse(localStorage.getItem("fb_wt") || "null");
+  if (wt) { $("wt-m").value = wt.wm; $("wt-t").value = wt.wt; $("wt-o").value = wt.wo; }
+} catch (e) {}
+["wt-m", "wt-t", "wt-o"].forEach(id => $(id).addEventListener("input", () => {
+  try { localStorage.setItem("fb_wt", JSON.stringify(getWeights())); } catch (e) {}
+  calcAll();
+}));
+$("wt-reset").onclick = () => {
+  $("wt-m").value = 35; $("wt-t").value = 35; $("wt-o").value = 30;
+  try { localStorage.removeItem("fb_wt"); } catch (e) {}
+  calcAll(); toast("Weights reset to 35 / 35 / 30");
+};
+
+$("rs").onclick = () => {
+  document.querySelectorAll("input[type=number]").forEach(i => {
+    if (i.id === "rk") i.value = "1";
+    else if (i.id === "oc-r") i.value = "6.5";
+    else if (i.id === "oc-lot" || i.id === "ps-lot") i.value = "65";
+    else if (i.id === "wt-m" || i.id === "wt-t") i.value = "35";
+    else if (i.id === "wt-o") i.value = "30";
+    else i.value = "";
+  });
+  document.querySelectorAll("#ck input").forEach(i => i.checked = false);
+  $("mt_macd").value = ""; $("mt_st").value = "";
+  chkState = {}; MANUAL_TECH = null; MANUAL_OC = false;
+  $("ps-picked").style.display = "none"; $("sv").textContent = ""; $("mt_status").textContent = "";
+  try { localStorage.removeItem("pm_ck"); localStorage.removeItem("pm_keep"); localStorage.removeItem("fb_mt"); } catch (e) {}
+  renderTechOverview(); calcAll(); gap(); vix(); lv(); ps(); renderOC();
+  toast("Cleared all inputs");
+};
+
+/* ==================== COPY BRIEF ==================== */
+$("cp").onclick = async () => {
+  const c = LAST_COMPOSITE, d = getEffectiveTech()?.daily, a = OC_ANALYSIS, pv = getPivotLevels();
+  const lines = [
+    "Nifty F&O Brief (" + (DATA?.updated || new Date().toLocaleString("en-IN")) + ")",
+    "Composite Bias: " + (c ? ((c.x > 0 ? "+" : "") + c.x + " — " + $("vd").textContent) : "N/A"),
+    "Pillars: Macro " + (c && c.m.score !== null ? Math.round(c.m.score) : "–") + " | Tech " + (c && c.t.score !== null ? Math.round(c.t.score) : "–") + " | Options " + (c && c.o.score !== null ? Math.round(c.o.score) : "–"),
+  ];
+  if (d) lines.push("Tech: EMA " + d.ema_align + " | RSI " + fmt(d.rsi14, 1) + (d.adx ? " | ADX " + d.adx.adx : "") + (d.volume?.rvol ? " | RVOL " + d.volume.rvol + "x" : ""));
+  if (a) lines.push("Options: PCR " + fmt(a.pcr) + (a.pcrVol ? " (Vol " + fmt(a.pcrVol) + ")" : "") + " | Walls " + a.sup + "-" + a.res + " | MP " + a.mp + " | NetGEX " + fmt(a.netGEXCr, 0) + "Cr | Straddle " + fmt(a.straddle, 0));
+  if (pv) lines.push("Levels: Pivot " + fmt(pv.p, 0) + " | CPR " + fmt(pv.cprBot, 0) + "-" + fmt(pv.cprTop, 0) + " (" + fmt(pv.cprWidthPct) + "%) | R1 " + fmt(pv.r1, 0) + " / S1 " + fmt(pv.s1, 0));
+  const text = lines.join("\n");
+  try { await navigator.clipboard.writeText(text); toast("Copied F&O brief to clipboard"); }
+  catch (e) { toast("Copy failed — select text manually"); }
+};
+
+/* ==================== DATA LOADER (merges data.json + LIVE_URL) ==================== */
+function fetchWithTimeout(url, ms = 6500) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { signal: ctrl.signal }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).finally(() => clearTimeout(id));
+}
+function mergeOCRows(baseRows, liveRows) {
+  if (!liveRows || !liveRows.length) return baseRows;
+  if (!baseRows || !baseRows.length) return liveRows;
+  const bmap = new Map(baseRows.map(r => [r.strike, r]));
+  return liveRows.map(lr => {
+    const br = bmap.get(lr.strike);
+    return br ? { ...br, ...lr, ceVol: lr.ceVol ?? br.ceVol ?? 0, peVol: lr.peVol ?? br.peVol ?? 0, ceChgLTP: lr.ceChgLTP ?? br.ceChgLTP ?? 0, peChgLTP: lr.peChgLTP ?? br.peChgLTP ?? 0 } : lr;
+  });
+}
+
+async function loadData() {
+  $("fr").textContent = "Loading data…";
+  $("fdot").className = "dot";
+  const [baseRes, liveRes] = await Promise.allSettled([
+    fetchWithTimeout("data.json?t=" + Date.now(), 7000),
+    LIVE_URL ? fetchWithTimeout(LIVE_URL, 6500) : Promise.reject("disabled"),
+  ]);
+  const base = baseRes.status === "fulfilled" ? baseRes.value : null;
+  const live = liveRes.status === "fulfilled" ? liveRes.value : null;
+  if (!base && !live) {
+    $("fdot").className = "dot err";
+    $("fr").textContent = "No auto data reachable. Enter values or upload an NSE option chain CSV.";
+    calcAll(); return;
+  }
+  const merged = { ...(base || {}), ...(live || {}) };
+  merged.values = { ...(base?.values || {}), ...(live?.values || {}) };
+  merged.ohlc = live?.ohlc || base?.ohlc || null;
+  merged.technicals = live?.technicals || base?.technicals || null;
+  if (base?.oc && live?.oc && base.oc.expiry === live.oc.expiry) {
+    merged.oc = { ...base.oc, ...live.oc, rows: mergeOCRows(base.oc.rows, live.oc.rows) };
+  } else merged.oc = live?.oc || base?.oc || null;
+  DATA = merged;
+
+  Object.keys(merged.values).forEach(k => {
+    const el = $("in_" + k);
+    if (el && merged.values[k] !== null && merged.values[k] !== undefined) el.value = merged.values[k];
+  });
+  const prevC = merged.ohlc?.prev_close || merged.nifty_close;
+  if (prevC) $("pc").value = prevC;
+  if (merged.vix_level) $("vx").value = merged.vix_level;
+
+  if (merged.ohlc?.prev_high && merged.ohlc?.prev_low && merged.ohlc?.prev_close) {
+    $("ph").value = merged.ohlc.prev_high;
+    $("pl").value = merged.ohlc.prev_low;
+    $("pcl").value = merged.ohlc.prev_close;
+    $("cpr-src").textContent = "Auto · " + (merged.ohlc.prev_date || "prev session");
+  }
+
+  // Staleness dot
+  const stamp = Date.parse(merged.updated_iso || String(merged.updated || "").replace(",", "").replace(" IST", " GMT+0530"));
+  const ageHrs = Number.isFinite(stamp) ? (Date.now() - stamp) / 36e5 : null;
+  $("fdot").className = "dot " + (ageHrs !== null && ageHrs > 18 ? "stale" : "ok");
+  let msg = (live ? "Live worker + snapshot" : "Saved snapshot") + " · " + (merged.updated || "unknown time");
+  if (ageHrs !== null && ageHrs > 18) msg += " (stale — refresh workflow)";
+  if (merged.missing?.length) msg += " · Missing: " + merged.missing.join(", ");
+  $("fr").textContent = msg;
+
+  renderTechOverview();
+  if (!MANUAL_OC) {
+    if (merged.oc?.rows?.length) {
+      setOC(merged.oc.rows, merged.oc.spot,
+        "Auto-loaded: expiry " + merged.oc.expiry + (merged.oc.timestamp ? " · NSE " + merged.oc.timestamp : " · " + merged.updated),
+        merged.oc.expiry, merged.oc.lot_size || 65, merged.updated_iso);
+    } else {
+      $("ocs").textContent = "Option chain missing in auto data. Upload an NSE CSV to compute Greeks.";
+    }
+  }
+  gap(); vix(); lv(); calcAll();
+  if ($("pane-ch").classList.contains("active")) renderTechCharts();
+}
+$("rf").addEventListener("click", loadData);
+
+calcAll(); gap(); vix(); lv(); ps();
 loadData();
-// ---------- Option chain ----------
-let OC=null;
-const ocNum=v=>{v=String(v??"").replace(/[",\s]/g,"");return v===""||v==="-"?0:+v||0};
-function csvSplit(l){const o=[];let c="",q=false;for(const ch of l){if(ch==='"')q=!q;else if(ch===","&&!q){o.push(c);c=""}else c+=ch}o.push(c);return o}
-function parseOC(t){
- const rows=t.trim().split(/\r?\n/).map(csvSplit);
- const h=rows.findIndex(r=>r.some(c=>c.trim().toUpperCase()==="STRIKE"));
- if(h<0)throw new Error("No STRIKE column found. Is this the NSE option chain CSV?");
- const H=rows[h].map(c=>c.trim().toUpperCase()),s=H.indexOf("STRIKE"),ce=n=>H.indexOf(n),pe=n=>H.indexOf(n,s+1);
- const out=rows.slice(h+1).filter(r=>ocNum(r[s])>0).map(r=>({strike:ocNum(r[s]),
-  ceOI:ocNum(r[ce("OI")]),ceChg:ocNum(r[ce("CHNG IN OI")]),ceLTP:ocNum(r[ce("LTP")]),ceIV:ocNum(r[ce("IV")]),
-  peOI:ocNum(r[pe("OI")]),peChg:ocNum(r[pe("CHNG IN OI")]),peLTP:ocNum(r[pe("LTP")]),peIV:ocNum(r[pe("IV")])}));
- if(!out.length)throw new Error("No strikes found in that file.");
- return out;
-}
-function analyseOC(ch,spot){
- const sum=k=>ch.reduce((a,r)=>a+r[k],0),top=k=>ch.reduce((a,r)=>r[k]>a[k]?r:a);
- let mp=null,least=Infinity;
- ch.forEach(({strike:S})=>{const p=ch.reduce((a,r)=>a+r.ceOI*Math.max(0,S-r.strike)+r.peOI*Math.max(0,r.strike-S),0);if(p<least){least=p;mp=S}});
- const atm=ch.reduce((a,r)=>Math.abs(r.strike-spot)<Math.abs(a.strike-spot)?r:a),st=atm.ceLTP+atm.peLTP;
- const ceT=sum("ceOI");
- return{pcr:ceT?sum("peOI")/ceT:null,res:top("ceOI").strike,sup:top("peOI").strike,cw:top("ceChg").strike,pw:top("peChg").strike,mp,atm:atm.strike,st,lo:spot-st,hi:spot+st};
-}
-function renderOC(){
- const o=$("oco");if(!OC){o.textContent="Waiting for option chain data.";return}
- const spot=num("ocp");if(spot===null){o.textContent="Enter spot to finish the analysis.";return}
- const a=analyseOC(OC,spot),row=(k,v,c)=>"<div><span>"+k+"</span><b"+(c?" class='"+c+"'":"")+">"+v+"</b></div>";
- o.innerHTML=(a.pcr!==null?row("PCR (OI)",fmt(a.pcr),a.pcr>=1.2?"up":a.pcr<=0.8?"dn":""):"")
-  +row("Support (max put OI)",a.sup,"up")+row("Resistance (max call OI)",a.res,"dn")
-  +row("Fresh put writing",a.pw)+row("Fresh call writing",a.cw)+row("Max pain",a.mp)
-  +row("ATM "+a.atm+" straddle",fmt(a.st))+row("Expected range",fmt(a.lo,0)+" – "+fmt(a.hi,0))
-  +"<div style='display:block;color:var(--mute);font-size:12.5px;padding-top:6px'>"+(spot<a.sup?"Spot is below the main put wall. Support may be giving way.":spot>a.res?"Spot is above the main call wall. Resistance may be giving way.":"Spot sits between support "+a.sup+" and resistance "+a.res+".")+"</div>";
- if(a.pcr!==null){$("in_pcr").value=a.pcr.toFixed(2);saveKeep("pcr");calc()}
-}
-function setOC(rows,spot,label){OC=rows;if(spot)$("ocp").value=spot;else if($("ocp").value===""&&num("pc")!==null)$("ocp").value=num("pc");$("ocs").textContent=label;renderOC()}
-$("ocp").addEventListener("input",renderOC);
-$("ocf").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;
- try{setOC(parseOC(await f.text()),null,"From your file: "+f.name+". PCR is filled into the score.")}catch(x){$("oco").textContent=x.message}});
-function loadOC(){fetch("data.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
- if(OC&&$("ocs").textContent.startsWith("From your file"))return;
- if(d&&d.oc&&d.oc.rows&&d.oc.rows.length)setOC(d.oc.rows,d.oc.spot,"Auto-loaded: expiry "+d.oc.expiry+", data time "+d.updated+". PCR is filled into the score.");
- else $("ocs").textContent="Auto data didn’t include the option chain today. Download the Nifty CSV from NSE’s option chain page and choose it here.";
-}).catch(()=>{})}
-$("rf").addEventListener("click",loadOC);
-loadOC();
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
 </html>
