@@ -1,14 +1,12 @@
 name: Fetch market data
-
 on:
+  workflow_dispatch:
   schedule:
-    - cron: "30 2 * * 1-5"   # 8:00 AM IST, Mon-Fri
-    - cron: "15 3 * * 1-5"   # 8:45 AM IST, Mon-Fri
-  workflow_dispatch:          # lets you run it by hand
-
+    - cron: "0,30 3-10 * * 1-5"   # 8:30 AM to 4:00 PM IST, Mon-Fri
 permissions:
   contents: write
-
+  pages: write
+concurrency: fetch-data
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -17,12 +15,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install yfinance requests
+      - run: pip install -r requirements.txt
       - run: python fetch.py
-      - name: Save data.json
+      - name: Save data.json and rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git config user.name "market-bot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
           git add data.json
-          git commit -m "Update market data" || echo "No changes"
+          git diff --cached --quiet && exit 0
+          git commit -m "Update market data"
+          git pull --rebase
           git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
